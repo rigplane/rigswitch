@@ -2,7 +2,19 @@
 
 A removable, 3D-printable actuator for manual coaxial antenna switches. The stock knob stays on. A slotted cup fits over its raised grip, and a horizontal NEMA 17 turns it through a 3:1 bevel pair. The goal is to lift off the entire module and immediately return to manual operation.
 
-**v0.6 · unpowered mechanical prototype.** The motor cartridge and two candidate cups are ready for fit tests. The switch-specific retaining clips, final electronics, position feedback and transmit interlock are still under development. Do not use this prototype on a live RF path.
+## v0.7 · Guided output shaft
+
+The new bench keeps the 3:1 tooth geometry and adds a 14 mm replaceable guide, a wider thrust ring and a retained wheel. Check it by hand with the motor disconnected and the switch off the station. The two guides are alternatives. Final switch clips, feedback, drive electronics and transmit interlocking are still pending.
+
+![Bench for checking wheel tilt with a horizontal NEMA 17](Stand07.png)
+
+[Сборка на русском и разрез](V07.md) · [English build guide](V07.md#english) · [Full bench](Full07.3mf) · [Reuse the Fit10 motor plate](Stand07.3mf) · [STEP assembly](RigSwitch07.step) · [All seven generations and editable source](RigSwitch-0.7.zip)
+
+The v0.7 generator and tests are in hardware/v07 in the archive. Loose source files at the repository root still reproduce v0.6.
+
+## v0.6 · Switch and motor fit
+
+**Unpowered mechanical prototype.** The motor cartridge and two candidate cups are ready for fit tests. The switch-specific retaining clips, final electronics, position feedback and transmit interlock are still under development. Do not use this prototype on a live RF path.
 
 ![Open motor cartridge with the 54-tooth wheel, 18-tooth pinion and motor envelope](Open.png)
 
