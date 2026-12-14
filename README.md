@@ -4,11 +4,13 @@ A removable, 3D-printable actuator for manual coaxial antenna switches. The stoc
 
 ## v0.7 · Guided output shaft
 
+**0.7.1 fit update** — Check the shaft flat before drilling Gear18. Earlier instructions may place the screw on the transition. The gears and motor plate are unchanged. [Updated instructions](V07.md) · [Marking fixture](PinionGuide07.3mf) · [Результаты примерки](Fit10-RU.md)
+
 The new bench keeps the 3:1 tooth geometry and adds a 14 mm replaceable guide, a wider thrust ring and a retained wheel. Check it by hand with the motor disconnected and the switch off the station. The two guides are alternatives. Final switch clips, feedback, drive electronics and transmit interlocking are still pending.
 
 ![Bench for checking wheel tilt with a horizontal NEMA 17](Stand07.png)
 
-[Сборка на русском и разрез](V07.md) · [English build guide](V07.md#english) · [Full bench](Full07.3mf) · [Reuse the Fit10 motor plate](Stand07.3mf) · [STEP assembly](RigSwitch07.step) · [All seven generations and editable source](RigSwitch-0.7.zip)
+[Сборка на русском и разрез](V07.md) · [English build guide](V07.md#english) · [Full bench](Full07.3mf) · [Reuse the Fit10 motor plate](Stand07.3mf) · [STEP assembly](RigSwitch07.step) · [All seven generations and editable source](RigSwitch-0.7.1.zip)
 
 The v0.7 generator and tests are in hardware/v07 in the archive. Loose source files at the repository root still reproduce v0.6.
 
