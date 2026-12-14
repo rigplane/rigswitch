@@ -1,0 +1,6 @@
+spacer 1.6 mm, phase +0.0 deg: 0 / 181 intersecting
+spacer 1.6 mm, phase -4.0 deg: 181 / 181 intersecting
+spacer 1.6 mm, phase +4.0 deg: 181 / 181 intersecting
+spacer 1.2 mm, phase +0.0 deg: 0 / 181 intersecting
+spacer 1.2 mm, phase -4.0 deg: 181 / 181 intersecting
+spacer 1.2 mm, phase +4.0 deg: 181 / 181 intersecting
