@@ -8,3 +8,7 @@ source/*/gearcheck
 source/*/*.step
 source/*/*.png
 source/*/*.svg
+firmware/build*/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock

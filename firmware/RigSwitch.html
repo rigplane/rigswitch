@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RigSwitch · DELTA-4</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101417;--ink:#eef3f2;--muted:#a8b7bc;--line:#344149;--signal:#9de8bf}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(860px,94%);margin:auto;padding:4vh 0}
+header,section,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:26px}
+h1,h2,p{margin:0} h1{font-size:26px;letter-spacing:-1px} h2{font-size:18px}
+small,label,.label{color:var(--muted);font-size:14px}
+strong{display:block;font:600 clamp(18px,4.5vw,34px) ui-monospace,monospace}
+section{border-top:1px solid var(--line);padding:20px 0;align-items:flex-start}
+section>p,.row{width:100%}
+button,select{font:inherit;font-weight:550;background:#233039;color:inherit;padding:10px 15px;min-height:46px;border:1px solid #43555c;border-radius:9px;cursor:pointer}
+button:enabled:hover{border-color:var(--signal)}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+#link,#record{color:#112820;background:var(--signal);border-color:transparent}
+#stop{margin-left:auto;background:#7d2d31;border-color:#e97476}
+#readings{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 18px;background:#182125;border-radius:12px;border:none}
+#state{font:600 18px/1.45 system-ui}
+#ports{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+#ports button{font-size:21px;padding:12px 2px}
+#ports small{font:13px ui-monospace,monospace;display:block;margin-top:5px}
+#ports .current{background:var(--signal);color:#112820;opacity:1}
+.current small{color:#234537}
+#notice,.warn{color:#f9c574}
+#notice{min-height:28px;margin:12px 0}
+input{width:19px;height:19px;vertical-align:middle}
+@media(max-width:570px){#readings{grid-template-columns:1fr 1fr}#readings div:last-child{grid-column:span 2}#ports small{font-size:11px} #ports{gap:4px}}
+</style>
+<main>
+<header><div><h1>RigSwitch</h1><small>Alpha Delta DELTA-4 · USB</small></div>
+<button id="link">Подключить XIAO</button></header>
+<section id="readings" aria-live="polite">
+<div><span class="label">Угол вала</span><strong id="angle">—</strong></div>
+<div><span class="label">Датчик</span><strong id="sensor">—</strong></div>
+<div><span class="label">Состояние</span><strong id="state">Нет связи</strong></div>
+</section>
+<p id="notice" role="status"></p>
+<section><h2>Положение ручки</h2>
+<div id="ports"></div>
+<small>Подсветка показывает угол выходного вала. G — центральное положение. Датчик не проверяет ВЧ-контакты.</small>
+</section>
+<section><h2>Калибровка вручную</h2>
+<p id="hint">Снимите перемычку D7 и отключите питание двигателя.</p>
+<div class="row"><button id="teach" disabled>Начать заново</button><button id="record" disabled>Записать</button><button id="save" disabled>Сохранить</button></div>
+</section>
+<section><h2>Стендовая проверка</h2>
+<p class="warn">Работайте с отключёнными ВЧ-кабелями. Блокировки передачи нет.</p>
+<label><input id="safe" type="checkbox"> Механика закреплена, ВЧ отключена, ток драйвера проверен</label>
+<div class="row"><select id="sign" aria-label="Направление DIR">
+<option value="">При DIR = 1 угол…</option><option value="+">растёт</option><option value="-">убывает</option></select>
+<button id="arm" disabled>Разрешить на 10 с</button>
+<button id="stop" disabled>СТОП</button></div>
+<div class="row"><small id="permit">D7 —</small><button id="reset" disabled>Сбросить ошибку</button></div>
+<small>Для движения замкните D7 на GND и разрешите один переход. Выберите положение выше. Оставьте вкладку открытой и активной. Для сброса разомкните D7.</small>
+</section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), labels=['1','2','G','3','4'];
+const phases={idle:'Ожидание',teach:'Калибровка',armed:'Выберите цель',moving:'Вращение',settling:'Проверка угла',fault:'Остановлен'};
+const errors={inhibit:'Нет разрешения или связи',encoder:'Нет угла датчика',no_progress:'Нет движения вала',driver:'Проверьте TMC2130 и SPI',direction:'Обратный ход',heartbeat:'Потеря связи',not_seated:'Положение не удержалось',unstable:'Дождитесь стабильного угла',calibration:'Проверьте порядок и углы',storage:'Ошибка записи в память',arm_expired:'Разрешение истекло',stopped:'Остановлено вручную',timing:'Задержка измерения',angle_jump:'Скачок показаний',overshoot:'Проскок цели',limit:'Превышен предел движения',usb_tx:'Ошибка USB'};
+const degrees=a=>(a*360/16384).toFixed(1)+'°';
+let port,writer,reader,latest,timer,stamp=0,closing=false;
+const ports=labels.map(name=>{
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.append(document.createElement('small'));
+  b.onclick=()=>send('go '+name);
+  el('ports').append(b);
+  return b;
+});
+function draw(d) {
+  const idle=d?.state==='idle', teaching=d?.state==='teach', armed=d?.state==='armed';
+  const valid=d && d.angle>=0;
+  const safe=el('safe').checked && el('sign').value;
+  el('angle').textContent=valid?degrees(d.angle):'—';
+  el('sensor').textContent=d?.addr===54?'AS5600':(d?.addr===6||d?.addr===70)?'MT6701':'—';
+  el('state').textContent=d?phases[d.state]:'Нет связи';
+  el('permit').textContent=!d?'D7 —':d.permit?'D7 замкнут':'D7 разомкнут';
+  el('stop').disabled=!d;
+  el('reset').disabled=d?.state!=='fault'||!!d.permit;
+  el('teach').disabled=!(idle||teaching)||!!d.permit||!valid;
+  el('record').disabled=!teaching||!!d.permit||!valid||d.marked>=5;
+  el('save').disabled=!teaching||!!d.permit||d.marked!==5||!d.storage;
+  el('record').textContent=teaching && d.marked<5?'Записать '+labels[d.marked]:'Записать';
+  el('arm').disabled=!idle||!d.permit||!safe||!d.calibrated||d.position==='?';
+  el('sign').disabled=armed||d?.state==='moving';
+  el('hint').textContent=!d?'Снимите перемычку D7 и отключите питание двигателя.':
+    !valid?'Проверьте датчик, магнит и подключение. После подключения перезапустите XIAO.':
+    !d.storage?'Память NVS недоступна. Сохранение отключено.':
+    teaching?(d.marked<5?'Поверните ручку в положение '+labels[d.marked]+' и подождите, пока угол стабилизируется.':'Проверьте пять углов и сохраните калибровку.'):
+    d.calibrated?'Углы сохранены. Проверьте каждую позицию при подходе с обеих сторон.':
+    'Отключите мотор и разомкните D7. Порядок записи — 1, 2, G, 3, 4.';
+  ports.forEach((b,i)=>{
+    b.classList.toggle('current',labels[i]===d?.position);
+    b.disabled=!armed||!safe||labels[i]===d.position;
+    b.lastChild.textContent=d?.calibrated||(teaching&&i<d.marked)?degrees(d.points[i]):'—';
+  });
+}
+async function send(cmd){
+  if(!writer || closing)return;
+  if(cmd!=='status')el('notice').textContent='';
+  try{await writer.write(new TextEncoder().encode(cmd+'\n'))}
+  catch{await closeLink('Ошибка записи USB')}
+}
+async function closeLink(reason){
+  if(closing)return;
+  closing=true;
+  clearInterval(timer);
+  latest=null;draw(null);
+  el('notice').textContent=reason;
+  el('safe').checked=false;el('sign').value='';
+  el('link').disabled=true;
+  try{await reader?.cancel()}catch{}
+  try{reader?.releaseLock()}catch{}
+  try{writer?.releaseLock()}catch{}
+  try{await port?.close()}catch{}
+  reader=writer=port=null;
+  closing=false;el('link').textContent='Подключить XIAO';el('link').disabled=false;
+}
+async function connect(){
+  if(port){
+    if(['armed','moving','settling'].includes(latest?.state))await send('stop');
+    return closeLink('Соединение закрыто.')
+  }
+  el('link').disabled=true;
+  try{
+    port=await navigator.serial.requestPort({filters:[{usbVendorId:0x303a,usbProductId:0x1001}]});
+    await port.open({baudRate:115200});
+    writer=port.writable.getWriter();reader=port.readable.getReader();
+    el('link').textContent='Остановить и отключить';el('link').disabled=false;
+    el('notice').textContent='Ожидание ответа RigSwitch…';
+    const decoder=new TextDecoder();
+    let buf='';
+    stamp=performance.now();
+    timer=setInterval(()=>{
+      if(performance.now()-stamp>(latest?800:5000)) void closeLink('Нет ответа RigSwitch');
+      else void send('status');
+    },120);
+    while(!closing && reader){
+      const {value,done}=await reader.read();
+      if(done)break;
+      buf+=decoder.decode(value,{stream:true});
+      const lines=buf.split('\n');
+      buf=lines.pop().slice(-512);
+      for(const line of lines){
+        let d;
+        try{d=JSON.parse(line)}catch{continue}
+        if(d?.device!=='RigSwitch'||d.v!==1||!Array.isArray(d.points))continue;
+        if(!latest)el('notice').textContent='';
+        stamp=performance.now();latest=d;
+        const error=d.fault!=='none'?d.fault:d.result;
+        if(error!=='ok' && error!=='already')el('notice').textContent=errors[error]||error;
+        draw(d);
+      }
+    }
+  }catch(e){return closeLink(e.message)}
+  if(!closing)await closeLink('USB отключён');
+}
+el('link').onclick=connect;
+for(const cmd of ['teach','save','stop','reset'])el(cmd).onclick=()=>send(cmd);
+el('record').onclick=()=>send('mark '+labels[latest.marked]);
+el('arm').onclick=()=>send('arm '+el('sign').value);
+el('sign').onchange=()=>draw(latest);
+el('safe').onchange=()=>{if(!el('safe').checked && latest && ['armed','moving','settling'].includes(latest.state))void send('stop');draw(latest)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden && ['armed','moving','settling'].includes(latest?.state))void send('stop')});
+draw(null);
+if(!navigator.serial){el('link').disabled=true;el('notice').textContent='Откройте этот файл в Chrome или Edge на компьютере с USB.'}
+</script>
+</html>

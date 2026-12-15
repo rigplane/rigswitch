@@ -4,7 +4,7 @@
 
 Съёмный привод антенного переключателя. Горизонтальный NEMA 17 через коническую передачу 3:1 поворачивает чашку поверх штатной ручки. Накладку можно снять целиком. Вскрывать переключатель и снимать ручку не нужно.
 
-**Стадия проекта — ручная примерка.** Перед проверкой отключите двигатель и отсоедините источники ВЧ. Электроника, обратная связь и блокировка передачи ещё не готовы.
+**Стадия проекта — ручная примерка.** Перед проверкой отключите двигатель и отсоедините источники ВЧ. [Стендовая прошивка и панель USB](firmware/) прошли программные тесты. На оборудовании привод не проверен. Блокировки передачи нет.
 
 ![Рама и горизонтальный двигатель на условной модели DELTA-4](docs/images/Delta08.png)
 
@@ -30,6 +30,7 @@
 | [print/stl](print/stl/) | Отдельные детали для [редуктора](print/stl/gearbox/), [DELTA-4](print/stl/delta-4/), [CX-5](print/stl/cx-5/) и [электроники](print/stl/electronics/) |
 | [cad](cad/) | STEP для просмотра сборок и сравнения чашек |
 | [docs](docs/) | Инструкции, результаты примерок и [иллюстрации](docs/images/) |
+| [firmware](firmware/) | ESP32-C6, датчик угла, TMC2130, локальная USB-панель и тесты |
 | [source](source/) | Параметрические модели, проверки и скрипты импорта в Fusion |
 | [archive](archive/) | Предыдущие версии и ZIP по постоянным ссылкам |
 
@@ -43,8 +44,8 @@ RigSwitch is a removable, 3D-printable actuator for manual coaxial antenna switc
 
 [Controller enclosure and encoder mount](docs/controller.md#english) · [Perfboard template](docs/Controller09.pdf)
 
-[Rebuild the models](source/README.md) · [Report a fit result](https://github.com/rigplane/rigswitch/issues) · [Earlier releases](archive/README.md)
+[Bench firmware and USB panel](firmware/#english) · [Rebuild the models](source/README.md) · [Report a fit result](https://github.com/rigplane/rigswitch/issues) · [Earlier releases](archive/README.md)
 
 ## Open hardware
 
-Copyright 2026 RigSwitch contributors. Licensed under [CERN-OHL-S-2.0](LICENSE). This covers the mechanical design, its source generators, drawings and accompanying build information. Source location is <https://github.com/rigplane/rigswitch>. Keep the notices and identify any modifications when redistributing. Independent amateur radio project, unaffiliated with the switch manufacturers. No warranty.
+Copyright 2026 RigSwitch contributors. Licensed under [CERN-OHL-S-2.0](LICENSE). This covers the mechanical design, its source generators, drawings, controller firmware, USB panel, tests and accompanying build information. Source location is <https://github.com/rigplane/rigswitch>. Keep the notices and identify any modifications when redistributing. Independent amateur radio project, unaffiliated with the switch manufacturers. No warranty.
