@@ -40,3 +40,18 @@ Each script writes into its own working directory. Local **Print** folders inclu
 Run world.py before using the corresponding RigSwitch script in Fusion. The generated **Assembly** folders include reference objects in assembly coordinates. Keep these separate from printable meshes. STEP files are faceted solids. The Fusion scripts and STEP imports have not been verified in Fusion.
 
 For the C++ mesh checks, see the [gearbox test instructions](../docs/gearbox.md#rebuild). The [archived v0.7.1 reports](../docs/validation/v07/) predate the extra washer and CX-5 gauges. From the repository root, verify the tracked files with `shasum -a 256 -c SHA256SUMS`.
+
+## Controller and sensor mounts 0.9
+
+Run from [source/v09](v09/) after the v0.8 assembly build above. The bridge check uses those assembly meshes. The plate builder reuses the repository's neutral 3MF writer.
+
+```sh
+cd source/v09
+python3 -m pip install -r requirements.txt
+python3 magnet_cap.py
+python3 mounts.py
+python3 verify_fit.py
+python3 plates.py
+```
+
+For the optional [Letter template](../docs/Controller09.pdf), set `RIGSWITCH_FONT` to the path of a Cyrillic TrueType font and run `python3 template.py`. See [assembly and assumptions](../docs/controller.md).

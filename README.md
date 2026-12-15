@@ -20,12 +20,14 @@
 
 Для DELTA-4 используйте один редуктор, одну раму и одну подходящую чашку. Для CX-5 пока проверена только частичная посадка купонов.
 
+**Крепления электроники 0.9** · [Корпус](print/3mf/Controller09.3mf) · [Мостик MT6701 и съёмный колпачок](print/3mf/Encoder09.3mf) · [Шаблон 1:1](docs/Controller09.pdf) · [Инструкция](docs/controller.md)
+
 ## Файлы проекта
 
 | Каталог | Содержимое |
 |---|---|
 | [print/3mf](print/3mf/) | Наборы для слайсера, без привязки к принтеру |
-| [print/stl](print/stl/) | Отдельные детали для [редуктора](print/stl/gearbox/), [DELTA-4](print/stl/delta-4/) и [CX-5](print/stl/cx-5/) |
+| [print/stl](print/stl/) | Отдельные детали для [редуктора](print/stl/gearbox/), [DELTA-4](print/stl/delta-4/), [CX-5](print/stl/cx-5/) и [электроники](print/stl/electronics/) |
 | [cad](cad/) | STEP для просмотра сборок и сравнения чашек |
 | [docs](docs/) | Инструкции, результаты примерок и [иллюстрации](docs/images/) |
 | [source](source/) | Параметрические модели, проверки и скрипты импорта в Fusion |
@@ -38,6 +40,8 @@ RigSwitch is a removable, 3D-printable actuator for manual coaxial antenna switc
 1. Build the [gearbox](docs/gearbox.md#english) using [Full07](print/3mf/Full07.3mf). Use [Stand07](print/3mf/Stand07.3mf) instead if you already have the Fit10 motor plate and gauge.
 2. For the DELTA-4, print the [frame](print/3mf/Frame08.3mf) and [two test cups](print/3mf/CupPair082.3mf). Follow the [frame guide](docs/delta-4.md#english) and [fit one cup](docs/cups.md#english). The assembly image shows the original short cup.
 3. The OPEK CX-5 is at the [grip gauge](print/3mf/CX5Fit.3mf) stage. No complete CX-5 mount has been qualified.
+
+[Controller enclosure and encoder mount](docs/controller.md#english) · [Perfboard template](docs/Controller09.pdf)
 
 [Rebuild the models](source/README.md) · [Report a fit result](https://github.com/rigplane/rigswitch/issues) · [Earlier releases](archive/README.md)
 
