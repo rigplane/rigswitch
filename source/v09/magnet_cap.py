@@ -7,7 +7,7 @@ import trimesh
 
 MAGNET_D = 3.98
 MAGNET_H = 1.98
-DIAMETRAL_ALLOWANCE = 0.22
+DIAMETRAL_ALLOWANCE = 0.17
 POCKET_R = (MAGNET_D + DIAMETRAL_ALLOWANCE) / 2
 DEPTH = 2.00
 EJECT_R = 1.00
@@ -59,7 +59,7 @@ def check(mesh):
 
 
 if __name__ == "__main__":
-    path = Path("Print/MagnetCap420.stl")
+    path = Path("Print/MagnetCap415.stl")
     path.parent.mkdir(exist_ok=True)
     make_cap().export(path)
     check(trimesh.load(path))
