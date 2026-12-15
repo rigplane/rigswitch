@@ -4,7 +4,7 @@ import manifold3d as md
 import numpy as np
 import trimesh
 from mounts import arm, post, pin, block, clear, ARM_Z, DECK, POST_Y
-from magnet_cap import make_cap, SEAT
+from magnet_cap import make_cap, SEAT, FLOOR, MAGNET_H, MAGNET_D
 
 def body(mesh):
     solid = md.Manifold(md.Mesh(np.array(mesh.vertices, np.float32),
@@ -15,16 +15,21 @@ def body(mesh):
 base = Path('../v08/Assembly')
 assert (base/'Gear54.stl').exists(), 'Run source/v08/world.py from its folder first'
 hardware = {p.stem: body(trimesh.load(p)) for p in base.glob('*.stl')}
+cap_z = 18.25 + 2.4 - SEAT
+magnet_z = cap_z + FLOOR
+gap = ARM_Z - 3.35 - (magnet_z + MAGNET_H)
+assert np.isclose(gap, 1.02), gap
+print(f"Magnet to sensor gap: {gap:.2f} mm")
 components = {
     'bridge': arm().translate((0,0,ARM_Z)),
     'post1': post().translate((0,POST_Y,DECK)),
     'post2': post().translate((0,-POST_Y,DECK)),
-    'cap': body(make_cap()).translate((0,0,18.25+2.4-SEAT)),
+    'cap': body(make_cap()).translate((0,0,cap_z)),
     'module': block(-11.5,-11.5,ARM_Z-1.6,23,23,1.6),
     'chip': block(-3,-2,ARM_Z-3.35,6,4,1.75),
     'M3 head': pin(0,0,21.45,24.45,5.6),
     'metal washer': pin(0,0,20.65,21.45,7.2),
-    'magnet': pin(0,0,28.15,30.65,6),
+    'magnet': pin(0,0,magnet_z,magnet_z+MAGNET_H,MAGNET_D),
 }
 for key, obj in components.items():
     for name, ref in hardware.items():
