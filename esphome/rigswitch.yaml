@@ -1,0 +1,63 @@
+esphome:
+  name: rigswitch
+  friendly_name: RigSwitch DELTA-4
+  min_version: 2026.11.3
+
+esp32:
+  board: seeed_xiao_esp32c6
+  flash_size: 4MB
+  toolchain: esp-idf
+  framework:
+    type: esp-idf
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [rigswitch]
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+
+improv_serial:
+
+wifi:
+  # Provision over USB, or supply ssid/password from private secrets.
+  reboot_timeout: 0s
+
+api:
+  encryption:
+    key: !secret rigswitch_api_key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    encryption:
+    on_begin:
+      then:
+        - lambda: id(drive).lock_for_update();
+
+rigswitch:
+  id: drive
+  # Keep disabled until calibration and unloaded direction checks.
+  # For a supervised bench test choose increasing or decreasing.
+  dir_high: disabled
+  antenna: {name: Antenna}
+  position: {name: Actual position}
+  angle: {name: Shaft angle}
+  state: {name: Motor state}
+  fault: {name: Fault}
+  result: {name: Last command}
+  encoder: {name: Encoder}
+  calibration: {name: Calibration}
+  calibrated: {name: Calibrated}
+  motor_enabled: {name: Motor configured}
+  tx_inhibit: {name: TX inhibit}
+  permit: {name: Local permit}
+  arm: {name: Arm once}
+  stop: {name: Stop}
+  reset: {name: Reset fault}
+  teach: {name: Start calibration}
+  mark: {name: Record next position}
+  save: {name: Save calibration}

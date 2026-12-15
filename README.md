@@ -4,7 +4,7 @@
 
 Съёмный привод антенного переключателя. Горизонтальный NEMA 17 через коническую передачу 3:1 поворачивает чашку поверх штатной ручки. Накладку можно снять целиком. Вскрывать переключатель и снимать ручку не нужно.
 
-**Стадия проекта — ручная примерка.** Перед проверкой отключите двигатель и отсоедините источники ВЧ. [Стендовая прошивка и панель USB](firmware/) прошли программные тесты. На оборудовании привод не проверен. Блокировки передачи нет.
+**Основная прошивка — [ESPHome для DELTA-4](esphome/)** с управлением через Home Assistant. Первая сборка работает с датчиком, движение отключено. Начните с [калибровки](esphome/#3-обучите-пять-положений) без двигателя и ВЧ-кабелей. Стендовые проверки на реальном оборудовании ещё не выполнены. Вход TX inhibit запрещает движение привода. Блокировки самого передатчика нет.
 
 ![Рама и горизонтальный двигатель на условной модели DELTA-4](docs/images/Delta08.png)
 
@@ -30,7 +30,8 @@
 | [print/stl](print/stl/) | Отдельные детали для [редуктора](print/stl/gearbox/), [DELTA-4](print/stl/delta-4/), [CX-5](print/stl/cx-5/) и [электроники](print/stl/electronics/) |
 | [cad](cad/) | STEP для просмотра сборок и сравнения чашек |
 | [docs](docs/) | Инструкции, результаты примерок и [иллюстрации](docs/images/) |
-| [firmware](firmware/) | ESP32-C6, датчик угла, TMC2130, локальная USB-панель и тесты |
+| [esphome](esphome/) | Основная конфигурация XIAO ESP32-C6 и компонент RigSwitch с TMC2130, MT6701 или AS5600 |
+| [firmware](firmware/) | Резервная прошивка для USB, панель и общие тесты |
 | [source](source/) | Параметрические модели, проверки и скрипты импорта в Fusion |
 | [archive](archive/) | Предыдущие версии и ZIP по постоянным ссылкам |
 
@@ -44,7 +45,7 @@ RigSwitch is a removable, 3D-printable actuator for manual coaxial antenna switc
 
 [Controller enclosure and encoder mount](docs/controller.md#english) · [Perfboard template](docs/Controller09.pdf)
 
-[Bench firmware and USB panel](firmware/#english) · [Rebuild the models](source/README.md) · [Report a fit result](https://github.com/rigplane/rigswitch/issues) · [Earlier releases](archive/README.md)
+[ESPHome and Home Assistant](esphome/#english) · [USB fallback](firmware/#english) · [Rebuild the models](source/README.md) · [Report a fit result](https://github.com/rigplane/rigswitch/issues) · [Earlier releases](archive/README.md)
 
 ## Open hardware
 

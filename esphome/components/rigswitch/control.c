@@ -83,7 +83,7 @@ int tick(controller *s, sample in) {
         s->anchor = s->angle;
     } else if (s->stable < STABLE_SAMPLES) ++s->stable;
     if (s->state == IDLE || s->state == FAULT) return 0;
-    if (!in.connected || !in.permit) return fail(s,"inhibit");
+    if ((!in.connected && (!in.autonomous || s->state == ARMED)) || !in.permit) return fail(s,"inhibit");
     if (s->angle == INVALID) return fail(s,"encoder");
     if (gap > 50) return fail(s,"timing");
     if (s->state == ARMED) {
@@ -91,7 +91,7 @@ int tick(controller *s, sample in) {
             return fail(s,"arm_expired");
         return 0;
     }
-    if (in.now - s->heartbeat > 600) return fail(s,"heartbeat");
+    if (!in.autonomous && in.now - s->heartbeat > 600) return fail(s,"heartbeat");
     if (!in.driver_ok) return fail(s,"driver");
     if (abs(delta(s->angle, prev)) > 550) return fail(s,"angle_jump");
     if (s->state == SETTLING) {

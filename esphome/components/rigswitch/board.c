@@ -2,7 +2,6 @@
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "driver/spi_master.h"
-#include "driver/usb_serial_jtag.h"
 #include "esp_rom_sys.h"
 
 enum { ENN=0, STEP=1, DIR=2, CS=21, SDA=22, SCL=23, ALLOW_N=17,
@@ -98,7 +97,7 @@ bool prepare_motor(int direction) {
     if (!transfer(WRITE|GCONF,0,NULL) ||
         !transfer(WRITE|IHOLD_IRUN,(4<<16)|(12<<8)|4,NULL) ||
         !transfer(WRITE|CHOPCONF,CHOP,NULL) || !driver_ok() ||
-        !read_tmc(GCONF,&v) || v || !permitted() || !usb_serial_jtag_is_connected())
+        !read_tmc(GCONF,&v) || v || !permitted() || !drive_interlock())
         return false;
     gpio_set_level(DIR,direction>0);
     gpio_set_level(ENN,0);
@@ -107,7 +106,7 @@ bool prepare_motor(int direction) {
 
 bool steps(int count) {
     for (int i=0; i<count; ++i) {
-        if (!permitted() || !usb_serial_jtag_is_connected()) {
+        if (!permitted() || !drive_interlock()) {
             disable_motor();
             return false;
         }

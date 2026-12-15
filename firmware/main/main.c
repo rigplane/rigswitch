@@ -10,6 +10,8 @@
 
 static nvs_handle_t store;
 
+bool drive_interlock(void) { return usb_serial_jtag_is_connected(); }
+
 bool save(const calibration *cal) {
     return storage_ok && nvs_set_blob(store,"d4",cal,sizeof *cal)==ESP_OK &&
            nvs_commit(store)==ESP_OK;

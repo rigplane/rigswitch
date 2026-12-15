@@ -3,6 +3,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+namespace esphome::rigswitch {
+extern "C" {
+#endif
+
 enum { TURN = 16384, NPOS = 5, INVALID = -1 };
 typedef struct {
     uint16_t format;
@@ -24,6 +29,7 @@ typedef struct {
 typedef struct {
     int angle; // INVALID on failed read or bad field
     bool permit, connected, driver_ok;
+    bool autonomous; // local controller owns a committed transition
     uint32_t now;
 } sample;
 
@@ -36,3 +42,8 @@ const char *phase_name(const controller *s);
 void trip(controller *s, const char *reason);
 int tick(controller *s, sample in);
 const char *command(controller *s, const char *line, bool (*save)(const calibration *));
+
+#ifdef __cplusplus
+}
+}
+#endif
