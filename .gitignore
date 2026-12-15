@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+source/*/Print/
+source/*/Assembly/
+source/*/gearcheck
+source/*/*.step
+source/*/*.png
+source/*/*.svg

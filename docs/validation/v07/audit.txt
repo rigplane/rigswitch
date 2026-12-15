@@ -1,0 +1,9 @@
+Print 17 closed oriented single-volume meshes
+Assembly 16 closed oriented single-volume meshes
+Coupling07.3mf 4 objects, separated AABBs
+Cover07.3mf 2 objects, separated AABBs
+Full07.3mf 13 objects, separated AABBs
+PinionGuide07.3mf 1 objects, separated AABBs
+Stand07.3mf 11 objects, separated AABBs
+PASS: nominal dimensional checks only. No torque, thermal, fastener or RF qualification.
+PASS: nominal 14 mm journal, 30 mm thrust ring, 0.10 mm axial float, 4.70 mm table clearance with cup

@@ -1,8 +1,0 @@
-Print 21 closed oriented single-volume meshes
-Assembly 15 closed oriented single-volume meshes
-Coupling.3mf 4 objects, separated AABBs
-Drive.3mf 4 objects, separated AABBs
-Fit10.3mf 10 objects, separated AABBs
-KnobFit.3mf 6 objects, separated AABBs
-MotorFit.3mf 7 objects, separated AABBs
-PASS: nominal dimensional checks only. No torque, thermal, fastener or RF qualification.
