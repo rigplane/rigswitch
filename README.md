@@ -2,6 +2,14 @@
 
 A removable, 3D-printable actuator for manual coaxial antenna switches. The stock knob stays on. A slotted cup fits over its raised grip, and a horizontal NEMA 17 turns it through a 3:1 bevel pair. The goal is to lift off the entire module and immediately return to manual operation.
 
+## v0.8 · Alpha Delta DELTA-4 fit
+
+[Сборка и примерка](V08.md) · [English instructions](V08.md#english) · [Six printed parts](Delta08.3mf) · [Source, STL, STEP and Fusion script](Delta08-source.zip)
+
+A lift-off frame with adjustable side guides for a 153 mm case and a one-piece cup for the original 20 mm tall knob. Reuse the v0.7 gearbox. Check the knob profile, four feet and axial clearance by hand with the motor and RF disconnected. This version is for physical fitting only.
+
+![Removable guides and cup on a simplified switch](Delta08.png)
+
 ## v0.7 · Guided output shaft
 
 **Optional hand-test retainer** — If your small washer drops through the wheel, put the [printed Ø16 washer](TopWasher16.stl) directly on top of the wheel, then the small steel washer and M3 screw. [Section view](WasherStack07.png) · [Source](top_washer.py)
