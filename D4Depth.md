@@ -1,25 +1,44 @@
-# DELTA-4 · Сменная чашка 0.8.1
+# DELTA-4 · Сменные чашки 0.8.2
 
-[Рамка 0.8 и порядок сборки](V08.md) · [Исходники и STEP](D4Depth-source.zip)
+[Обе чашки на одном столе](CupPair082.3mf) · [Исходники, STL и STEP](CupPair082-source.zip) · [Рамка 0.8](V08.md) · [English](#english)
 
-![Сечение вариантов на одной высоте установки](D4Depth.png)
+**Если чашка упирается в кронштейн**, сними накладку с переключателя, отключи мотор и источники ВЧ. Посмотри снизу на чёрную площадку. Ориентируйся по расстоянию от оси чашки до края площадки.
 
-**Меняется только чашка.** При той же высоте опор 35,6 мм и высоте ручки 20 мм прямые стенки D4Deep10 заходят на гребень на 10 мм глубже. Чтобы сохранить крепёж, добавили материал со стороны ручки. Шестигранник, углубление под M3 × 8 и ширина паза 13,4 мм остались прежними. Выступающая часть корпуса ручки на иллюстрации условная.
+| Сторона площадки | Кронштейн | Как узнать |
+|---|---|---|
+| Короткая, 34 мм от оси, напротив мотора | Left16 | В центре поперечины есть дополнительное отверстие Ø4,4 мм |
+| Длинная, 85 мм от оси, под мотором | Right18 | Поперечина без отверстия |
 
-| Вариант | Прямой паз | Расширение под основание | Высота нижней кромки над панелью | Расчётный захват |
+Если метка у длинного края, поменяй кронштейны местами. Длинные лучи направь наружу, квадратные ножки к панели. Отверстия крепления расположены в 16 и 18 мм от оси. При перестановке кронштейнов поперечина на короткой стороне смещается к чашке на 2 мм. У старой чашки тогда получается расчётное пересечение 0,5 мм.
+
+В версии 0.8.2 диаметр у шестигранника уменьшен с 47 до 39 мм на первых 4 мм высоты. Дальше идёт плавное расширение до Ø47 мм. Расчётный зазор до правильно установленной поперечины вырос с 1,5 до 5,5 мм. Расчёт проверен на моделях обеих опор. Примерка на реальном устройстве ещё нужна. Шестигранник и крепёж прежние.
+
+## Как различить чашки
+
+![Сравнение внутренних профилей до изменения наружного диаметра](D4Depth.png)
+
+Цвета на схеме обозначают внутренние профили версии 0.8.1. Снаружи обе новые чашки заужены у шестигранника. Глубина от края до дна в обеих 18,8 мм. Размеры в таблице указаны в мм.
+
+| Деталь | Прямой паз шириной 13,4 | Расширение у входа | Низ над панелью | Расчётный захват гребня |
 |---|---:|---:|---:|---:|
-| Старая D4Cup | 4,2 | 4,6 | 12,3 | 3,1 |
-| [D4Deep10.stl](D4Deep10.stl) | 14,2 | 4,6 | 2,3 | 13,1 |
-| [D4Relief.stl](D4Relief.stl) | 10,2 | 8,6 | 2,3 | 9,1 |
+| Исходная D4Cup | 4,2 | 4,6 | 12,3 | 3,1 |
+| [Deep14.stl](Deep14.stl) · слева, красная на схеме | 14,2 | 4,6 | 2,3 | 13,1 |
+| [Relief10.stl](Relief10.stl) · справа, зелёная на схеме | 10,2 | 8,6 | 2,3 | 9,1 |
 
-Все размеры в мм. Выбери **одну** деталь. Под прямыми стенками нужно место для утолщённой части ручки. Измерь от панели до самой высокой точки, где ширина ручки превышает 13,4 мм. Для D4Deep10 эта высота должна быть меньше 6,9 мм с запасом, для D4Relief — меньше 10,9 мм. Проверь также диаметр основания и длину гребня. Входная выборка Ø39,6 мм. Размеры требуют проверки на конкретном экземпляре.
+**Быстрая примерка.** Печатай обе детали из одного PLA шестигранником к столу. Масштаб 100%, сопло 0,4 мм, слой 0,2 мм, два периметра, 10% Gyroid, без каймы и поддержек. После снятия со стола у Relief10 заметно глубже широкая круглая часть у входа. Эти настройки предназначены для ручной примерки без нагрузки.
 
-1. Для ручной примерки печатай отдельно, шестигранной стороной на стол. PLA, слой 0,2 мм, сопло 0,4 мм, 4 стенки, 30% Gyroid. Ступенчатое перекрытие над шестигранником рассчитано на мосты без поддержек.
-2. Отключи двигатель и источники ВЧ. Надень только чашку на ручку без усилия. Проверь, что она снимается вертикально и не касается панели. При полностью опущенной чашке без привода нижний зазор должен быть **меньше 2,3 мм**. Старый порог 12,3 мм относится только к короткой D4Cup.
-3. Крепи чашку снизу в вал винтом M3 × 8 с утопленной головкой, как в 0.8. Проверь вращение на снятой раме. После установки убедись, что все четыре опоры сидят на панели, а у ручки есть зазор сверху. Не притягивай раму через ручку. Проверяй только штатные положения.
+1. Примерь каждую чашку на снятой раме без винта. Шестигранник должен сесть без усилия. Не подтягивай чашку винтом через сопротивление. Если остался контакт, проверь наплывы и место касания.
+2. Отдельно надень Deep14 на ручку. Если гребень упирается утолщением в уступ, попробуй Relief10. При высоте ручки 20 мм и опор 35,6 мм зазор между нижней кромкой свободно надетой чашки и панелью должен быть меньше 2,3 мм. При большем зазоре рама может зависнуть на ручке. Уступ располагается в 6,9 мм от панели для Deep14 и 10,9 мм для Relief10. Фактическую форму ручки нужно проверить.
+3. Установи одну подходящую чашку на снятую раму винтом M3 × 8 с утопленной головкой. Убедись, что она вращается без задевания и осевого перекоса при надёжном креплении. Опусти накладку на ручку. Проверь, что все четыре ножки стоят на панели, ободок её не касается и накладка снимается вертикально. Вручную проверь только штатные положения без усилия за упорами.
 
 ## English
 
-D4Deep10 extends the parallel grip from 4.2 to 14.2 mm at the original 13.4 mm width. Total cavity depth including the entry relief is 18.8 mm. D4Relief trades 4 mm of straight grip for more space around the knob base. Only one cup is needed. Try the cup alone before mounting. With a 20 mm tall knob and the original frame the fully seated loose cup must reach below 2.3 mm above the panel. Keep all four supports seated with the motor and RF disconnected. No powered test has been performed.
+With the motor and RF disconnected, identify the rails by the black deck edges. The marked Left16 rail belongs on the short side (34 mm from the shaft). Fit the plain Right18 rail under the motor (85 mm to the far edge). Reversing the rails shifts the short-side crossbar inwards by 2 mm. Do not pull the cup into place with the screw. The new Ø39 mm neck gives 5.5 mm nominal radial clearance with correctly installed rails. Physical fit is pending.
 
-Run deep.py with the included dependencies to rebuild the two STL and 3MF alternatives. Run export.py for the faceted STEP of D4Deep10. Licensed under CERN-OHL-S-2.0.
+Deep14 (left, red in the section drawing) adds 10 mm of parallel grip over the original cup. Relief10 (right, green) gives 4 mm of that length back to the wider entry. Both cavities are 18.8 mm deep. The old section drawing shows the internal profiles only. For an unpowered fit test print both in the same PLA, hex down, 0.4 mm nozzle, 0.2 mm layers, two walls, 10% gyroid, no brim or supports. The neutral 3MF contains geometry only.
+
+Check the hex fit on the loose frame, then try each cup separately on the stock knob. The loose cup rim must come within less than 2.3 mm of the panel. Fit one cup with a recessed M3 × 8 screw. Confirm free rotation off the switch, four-foot seating and clearance above the panel. Check only normal detents by hand. These lightweight parts have not been qualified for powered use.
+
+Install requirements.txt, run python deep.py to generate and check both meshes, then python export.py to recreate the faceted two-solid STEP. The STEP has not been tested in Fusion. CERN-OHL-S-2.0.
+
+[Archive 0.8.1 · original full-diameter cups](D4Depth-source.zip)
