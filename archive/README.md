@@ -2,7 +2,7 @@
 
 [Актуальные модели для печати](../print/) · [Все файлы до сортировки](https://github.com/rigplane/rigswitch/tree/fa027997d215258b7f10e152308105789fd2992f)
 
-Ссылки ведут на неизменяемый снимок проекта `fa02799`. На странице файла в GitHub нажмите **Download raw file**. Архивы содержат инструкции своего времени. Для новой сборки используйте [текущие инструкции](../README.md).
+Ссылки в таблице ведут на снимок проекта `fa02799`. На странице файла в GitHub нажмите **Download raw file**. Архивы содержат инструкции своего времени. Для новой сборки используйте [текущие инструкции](../README.md).
 
 | Версия | Что в ней | Файл |
 |---|---|---|
@@ -17,6 +17,11 @@
 
 [Прежние контрольные суммы](https://github.com/rigplane/rigswitch/blob/fa027997d215258b7f10e152308105789fd2992f/SHA256SUMS) распространяются на файлы снимка. Для текущей ветки используйте [SHA256SUMS](../SHA256SUMS).
 
+## Поздние прототипы
+
+- [Первая посадка под магнит Ø6 мм](https://github.com/rigplane/rigswitch/tree/3e9a519121d69af5e24919e299a1c272a1cd6f5e/print/stl/electronics) и [свободная посадка Ø4,20 мм](https://github.com/rigplane/rigswitch/tree/287d27be4b347c5f5625f73b89fe4f0398807240/print/stl/electronics). Причины замены описаны в [журнале](../docs/engineering-log.md).
+- [Структура до разделения калибров и экспериментов](https://github.com/rigplane/rigswitch/tree/923c0cf97a1f40f41c175519872d01a14d72ad69/print).
+
 ## English
 
-The links above are pinned to the last commit before the reorganization. Use **Download raw file** on GitHub to retrieve a ZIP or plate. All earlier versions remain available through Git history. The current [print directory](../print/) contains only the selected parts for the present fit tests.
+The links in the table are pinned to the last commit before the reorganization. Use **Download raw file** on GitHub to retrieve a ZIP or plate. All earlier versions remain available through Git history. The current [print directory](../print/) contains only the selected parts for the present fit tests.

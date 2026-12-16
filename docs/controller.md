@@ -1,6 +1,6 @@
 # RigSwitch 0.9 · Крепления электроники
 
-[Шаблон 1:1, Letter](Controller09.pdf) · [Корпус](../print/3mf/Controller09.3mf) · [Датчик](../print/3mf/Encoder09.3mf) · [Только колпачок](../print/3mf/MagnetCap415.3mf) · [STL по одной детали](../print/stl/electronics/) · [English](#english)
+[Шаблон 1:1, Letter](Controller09.pdf) · [Корпус](../experiments/controller/Controller09.3mf) · [Датчик](../experiments/encoder/Encoder09.3mf) · [Только колпачок](../print/3mf/MagnetCap415.3mf) · [Мостик и стойки](../experiments/encoder/) · [Корпус по деталям](../experiments/controller/) · [English](#english)
 
 Прототип для примерки без питания. Корпус контроллера стоит отдельно рядом с переключателем. Датчик закреплён над выходным валом. Мотор, датчик и питание выходят через три отдельных окна. Раскладка на шаблоне показывает резерв места. Схема пайки, преобразователь, проводка и охлаждение требуют проверки на реальных деталях.
 
