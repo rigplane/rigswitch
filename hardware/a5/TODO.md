@@ -8,7 +8,7 @@
 - [ ] Validate the harness, actuator height, indicator windows and mechanical gauge.
 - [ ] Implement the disabled-by-default UART motion target. The [panel-only test](bench/README.md) has no motion code.
 - [ ] Resolve U1 supply for the actual batch. Recheck all JLC quantities and manual welds.
-- [ ] Pass the unloaded, interlock and coupled tests in [README](README.md). Verify independent transmitter inhibition.
+- [ ] Pass the unloaded, motor permission and coupled tests in [README](README.md).
 - [ ] Check via fill/capping, solder voids, surge clamp, VS waveforms and shunt returns at load.
 - [ ] Verify actual motor winding pairs and cable fit using [MOTORS.md](MOTORS.md). Compare breakaway force to running torque with at least a 2× margin.
-- [ ] Test monitor faults and brownouts with J4 disconnected and the driver unloaded. Confirm independent TX inhibition and cable strain relief.
+- [ ] Test monitor faults and brownouts with J4 disconnected and the driver unloaded. Check cable strain relief.
