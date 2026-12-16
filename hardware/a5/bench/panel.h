@@ -2,7 +2,7 @@
 #pragma once
 #include <stdint.h>
 
-namespace rigswitch_a53 {
+namespace rigswitch_a54 {
 // Bench only. A PCF8575 at the same address would interpret these bytes as data.
 class Panel {
  public:
@@ -38,4 +38,4 @@ class Panel {
   bool ready_ = false;
   uint8_t shown_ = 0, candidate_ = 0xff;
 };
-}  // namespace rigswitch_a53
+}  // namespace rigswitch_a54

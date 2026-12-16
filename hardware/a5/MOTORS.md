@@ -1,13 +1,12 @@
-# RigSwitch A5.3 · drive and harness
+# RigSwitch A5.4 · drive and harness
 
-**Selected for the A5.3 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
+**Selected for the A5.4 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
 
 ## Harnesses for the selected motor and board
 
 | Harness | Terminations | Prototype target |
 |---|---|---|
 | H-MOT | PH 6-way at the motor, XH 4-way at J3 | 100 ±5 mm of free wire between housing exits, four stranded AWG26 wires. Add strip and crimp allowances separately |
-| H-EN | XH 3-way at J4 to two isolated normally open contacts sharing the board return | Start with a [200 mm pigtail](https://www.adafruit.com/product/4873) for the bench. Cut after selecting exit, strain relief and external contacts |
 
 The motor drawing lists a 1000 ±15 mm UL1007 AWG26 lead with a PH-6 end and an M20-1060400 end. Confirm the shipment includes it. Retain the PH end, dry-fit, shorten and crimp XHP-4 at J3. The original 2.54 mm end is incompatible with the 2.50 mm XH socket. A [pre-crimped 1 m lead](https://bc-robotics.com/shop/jst-ph-to-jst-xh-stepper-motor-cable/) is a bench alternative if replenished. Check pin order even on a ready-made lead.
 
@@ -25,7 +24,7 @@ Proposed route in housing XYZ (mm), with the motor header toward +Y. Assumed wir
     (2,28,33) (2,28,27) (8,22,27) (12,21,26) (22,21,26)
     (26,27,26) (30,29.8,26) (41,29.8,26) (47,26,25.6) (50,26,25.6)
 
-J4 pin 1 is RX_EXT, 2 GND and 3 EN_EXT. Both inputs must close to GND for motion. Leave open during initial disabled tests. No dedicated J4 housing exit has been validated. Sensor, LEDs and switches are on the PCB. External supply and USB service leads connect directly to J1 and J2. See [interfaces](README.md).
+The motor uses the only internal cable. The sensor, LEDs and switches are on the PCB. External supply and USB service leads connect directly to J1 and J2. See [interfaces](README.md).
 
 ## Existing short motor, identification pending
 
@@ -35,7 +34,7 @@ Use a bipolar two-phase motor. The photo shows a six-position motor header witho
 
 **View from the shaft end, shaft pointing at the observer, connector at the bottom.** Count the six locations from left to right **in that drawing view only**. These are local position indices. Looking into the loose plug can mirror the order. Use J3 pad numbers, with pad 1 identified by the PCB, when terminating the other end.
 
-| Motor location | Drawing | J3 pad | A5.3 bridge output |
+| Motor location | Drawing | J3 pad | A5.4 bridge output |
 |---|---|---|---|
 | 1 | A | 3 | A1 |
 | 2 | vacant | — | — |

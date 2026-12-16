@@ -1,6 +1,6 @@
-# A5.3 panel bring-up
+# A5.4 panel bring-up
 
-Use [panel.yaml](panel.yaml) only with TCA9555PWR fitted at U4. A5.2 uses a PCF8575 at the same address. An ACK cannot identify the chip. Inspect the fitted part first. This standalone USB log test has no networking, calibration, position confirmation or motor control. Keep J3, J4 and RF disconnected. Check the 3.3 V rail and ENN before testing. The service USB port needs external board power.
+Use [panel.yaml](panel.yaml) only with TCA9555PWR fitted at U4. A5.2 uses a PCF8575 at the same address. An ACK cannot identify the chip. Inspect the fitted part first. This standalone USB log test has no networking, calibration, position confirmation or motor control. Keep J3 and RF disconnected. Check the 3.3 V rail and ENN before testing. The service USB port needs external board power.
 
 ## Register contract
 
@@ -15,7 +15,7 @@ Use [panel.yaml](panel.yaml) only with TCA9555PWR fitted at U4. A5.2 uses a PCF8
 | Poll | 00 | Read | Invert and mask with 3F. Bits 0–4 select keys 1–5 and bit 5 is CAL |
 | Display | 03 | Inverted pressed mask | Sink current for pressed keys only |
 
-The [test code](panel.h) checks direction and output latch readback, samples every 20 ms and requires two matching readings. Communication errors invalidate the reading and force reinitialization. A failed bus may leave an LED lit. Never use test LEDs to infer switch position. RUN_N depends on the external pull-up. Validate the waveform on a scope.
+The [test code](panel.h) checks direction and output latch readback, samples every 20 ms and requires two matching readings. Communication errors invalidate the reading and force reinitialization. A failed bus may leave an LED lit. Never use test LEDs to infer switch position. ENN depends on the external pull-up. Validate the waveform on a scope.
 
 ## Reproduce from this directory
 

@@ -5,7 +5,7 @@ from design import *
 import csv
 from collections import defaultdict
 
-# JLCPCB library zero angles, checked visually on both faces on 2026-12-16.
+# JLCPCB library corrections inherited from A5.3. Review every new import.
 # Corrections are relative to the design rotations and tied to these exact parts.
 # A changed LCSC part, orientation or mounting side requires another preview.
 jlc_offsets = {
@@ -14,8 +14,6 @@ jlc_offsets = {
     465732: -90,  # TCA9555
     311983: -90,   # TPS54302
     7519: -90,     # USBLC6
-    7840: 180,     # OR gate
-    10425: 180,    # Schmitt trigger
     2286: -90,     # red LED
     165948: 180,   # USB-C receptacle
     2836437: 180,  # polarized bulk capacitor
@@ -45,16 +43,9 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
             "U4": "TSSOP24",
             "U5": "SOT23-6",
             "U6": "SOT23-6",
-            "U7": "SC70-5",
-            "U8": "SC70-5",
             "J1": "PJ-102A",
             "J2": "TYPE-C-31-M-12",
             "J3": "XH-4",
-            "J4": "XH-3",
-            "U9": "SC70-5",
-            "U10": "SC70-5",
-            "D9": "SOD-523",
-            "D10": "SOD-523",
             "L1": "0530",
             "F1": "1812",
             "C12": "D6.3",
@@ -94,7 +85,6 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
     placed = [row["Designator"] for row in positions]
     expected = {
         "U1": 270, "U2": 0, "U3": 0, "U4": 270, "U5": 270, "U6": 270,
-        **{f"U{i}": 180 for i in range(7, 11)},
         **{f"D{i}": 0 for i in range(1, 7)},
         "C12": 0, "J2": 90,
     }
@@ -109,7 +99,7 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
         == sorted(placed)
         == sorted(a.ref for a in parts.values() if a.code)
     )
-    assert sorted(row["Designator"] for row in csv.DictReader(h)) == ["J1", "J3", "J4"]
+    assert sorted(row["Designator"] for row in csv.DictReader(h)) == ["J1", "J3"]
     for row in bom_rows:
         for name in row["Designator"].split(","):
             assert row["LCSC Part #"] == "C" + str(parts[name].code)
@@ -118,10 +108,10 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
 
 with open("drawings.csv") as f:
     index = list(csv.DictReader(f))
-    assert len(index) == len(buy) == 36 and len(positions) == 89
+    assert len(index) == len(buy) == 33 and len(positions) == 70
     assert {r["LCSC"] for r in index} == set(buy)
     for row in index:
         key = row["LCSC"]
         assert row["MPN"] == spec[key]["MPN"], key
         assert sorted(row["Designators"].split(",")) == sorted(a.ref for a in buy[key]), key
-    assert sum(row["Layer"] == "Bottom" for row in positions) == 23
+    assert sum(row["Layer"] == "Bottom" for row in positions) == 12

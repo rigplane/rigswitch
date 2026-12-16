@@ -1,21 +1,36 @@
-# A5.3 engineering review
+# A5.4 engineering review
 
-16 December 2026 · **Hold fabrication**. KiCad passed the enabled rules. The JLCPCB preview matched all 36 part codes and 89 placements for 5, 10 and 20 complete boards. The preview checks neither electrical operation nor physical fit. Parts have not been reserved.
+16 December 2026 · **Prototype only.** KiCad passed the enabled rules. JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
 
-## Decisions before buying boards
+## USB routing
 
-1. **USB service and recovery.** D+ changes layers at (18.2, 29.4) and D− at (14.6, 33.8). Their nearest routed ground vias are 7.12 and 2.40 mm away. In2.Cu next to B.Cu carries 3V3, while In1.Cu next to F.Cu carries GND. The lines leave the pair and change reference separately. Reroute together using the chosen fab stack, continuous ground reference and closely spaced return vias. Verify 90 Ω differential ±10% and length matching against the [Espressif layout guide](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html). Native USB is the intended programming interface. TP5 is for the motor bus. U2 TXD0 is open and RXD0 monitors EN_MON. Consider dedicated UART0 recovery pads and isolation from the monitor for the next spin. Test both USB plug orientations, reset, BOOT recovery, unpowered leakage and disconnect. There is no VBUS sense.
-2. **Power and noise.** The new feedback ratio is unchanged, but source impedance rises. Our U5 circuit has 10 µH, two nominal 22 µF ceramics and no feedforward capacitor. [TI table 7-2](https://www.ti.com/lit/ds/symlink/tps54302.pdf) starts at 6.8 µH, 44 µF, 100 kΩ / 22.1 kΩ and 47 pF for 3.3 V. Check effective capacitance, switching loop and phase margin. Consider an unpopulated capacitor footprint across R27. Do not copy a capacitor value across different resistor networks. Revisit the VREF route near the motor header. It has 22.5 mm of routed segments and four layer changes. The 10 kΩ / 2 kΩ divider gives 0.833 V unloaded, about 0.840 V with typical 240 kΩ bias to 1.8 V per the [driver data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2226_datasheet_rev1.09.pdf).
-3. **RF coexistence.** The module antenna sits above a cutout. The enclosure cannot guarantee 15 mm clear space in every direction. Check with the lid, motor, actual coax cables and each metal switch. Consider relocating the module if necessary. Include receiver noise comparisons with logic off, idle, Wi-Fi active and motor moving. Test link loss with motion disabled.
-4. **Assembly.** Require manual confirmation of the J1 opening and switched contact, J3/J4 keys, USB shell and TMC thermal pad fill and copper caps. These are not resolved by a BOM match. See [DFM](DFM.md). Model envelopes cleared the lid and chassis. That check excludes cable bends, screw access, actuator stroke, solder fillets and moving parts.
+The main B.Cu section runs 11.9 mm at 0.26 mm width and 0.24 mm gap over a local ground region on In2.Cu. F.Cu references In1.Cu. The two signal transitions have nearby ground stitches. Total routed segment mismatch is 0.069 mm, excluding package delay. Check [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html).
+
+[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This gives 90.8 Ω differential on a uniform section. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. The quote does not include controlled impedance. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
+
+## UART0 recovery
+
+Power from J1 with the motor disconnected. Use a **3.3 V logic** USB-to-UART adapter with no VCC connection. Connect adapter TX to TP8 (GPIO17 RX), RX to TP9 (GPIO16 TX) and ground to TP10. Ground TP3 BOOT, pulse TP2 RESET low, then release BOOT. Verify ROM communication and reset to normal boot. TP5 marked MR belongs to the motor UART.
+
+## Regulator
+
+R27/R28 = 100 kΩ / 22 kΩ, C28 = 47 pF C0G across R27. First-order divider zero and pole near 33.9 and 187.8 kHz. The [TPS54302 reference](https://www.ti.com/lit/ds/symlink/tps54302.pdf) uses 22.1 kΩ and 6.8 µH. This design retains 10 µH and 2 × 22 µF nominal. Check effective capacitance, startup, ripple, load steps and loop margin with Wi-Fi and motor transients. Component selection alone does not establish stability.
+
+## J1 orientation
+
+[Same Sky PJ-102A](https://www.sameskydevices.com/product/resource/pj-102a.pdf), sheet 2. Bottom 180°, opening toward the same edge as J2. In top-view coordinates the front is at x = −1 mm. In the mirrored underside preview this points right. Pin 1 (12.7, 19.8) centre positive feeds F1 then D7. Pin 2 (6.7, 19.8) sleeve to GND. Pin 3 (9.7, 15.1) switched terminal unused. Plated slots 1 × 2, 1 × 2 and 2 × 1 mm. JLC shows only a marker. Request a manual orientation check and verify with a plug before first power.
+
+## RF and assembly
+- **RF coexistence.** The module antenna sits above a cutout. The enclosure cannot guarantee 15 mm clear space in every direction. Check with the lid, motor, actual coax cables and each metal switch. Consider relocating the module if necessary. Include receiver noise comparisons with logic off, idle, Wi-Fi active and motor moving. Test link loss with motion disabled.
+- Confirm J3 keying, clearance, manual solder and six U3 filled and capped thermal vias. Check actual actuator height and LED visibility.
 
 ## Why retain two sides
 
-The underside carries 23 parts including U1 and both external ports. U1 on the bottom gives 44.8 − 42.03 − 1.75 = 1.02 mm between magnet and package. On top, the board surface alone is 44.8 + 1.6 − 42.03 = 4.37 mm above the magnet, before accounting for die depth. The [AS5600 data sheet](https://s3.amazonaws.com/snapeda/datasheet/AS5600_Ams_AG.pdf) gives 0.5–3 mm as a typical magnet-dependent gap. Moving this sensor needs mechanical redesign and field measurements. Moving all components to the bottom would instead require different buttons and light paths. No single-sided quote is claimed.
+The underside carries 12 parts including U1 and both external ports. U1 on the bottom gives 44.8 − 42.03 − 1.75 = 1.02 mm between magnet and package. On top, the board surface alone is 44.8 + 1.6 − 42.03 = 4.37 mm above the magnet, before accounting for die depth. The [AS5600 data sheet](https://s3.amazonaws.com/snapeda/datasheet/AS5600_Ams_AG.pdf) gives 0.5–3 mm as a typical magnet-dependent gap. Moving this sensor needs mechanical redesign and field measurements. Moving all components to the bottom would instead require different buttons and light paths. No single-sided quote is claimed.
 
 ## First article tests
 
-- Inspect the unpowered assembly. Start at 12 V with current limiting, J3/J4 unplugged and the radio disconnected. Check reset, ENN and rail stability at startup and during load changes. Measure the 3V3 rail and VM at the IC pins. Repeat through 13.8 V after basic checks.
+- Inspect the unpowered assembly. Start at 12 V with current limiting, J3 unplugged and RF disconnected. Scope 3V3 and ENN. Check UART0 and USB independently.
 - Use the [panel diagnostic](bench/README.md) for U4 only. Check AS5600 MD asserted, ML and MH clear, repeatable detent readings and no mechanical contact with the 3.98 × 1.98 mm diametric magnet throughout travel. Compare with motor coils energized and disabled. Check actual switch continuity independently with no RF.
-- Scope ENN for all eight combinations of RUN_N, RX_OK_N and ALLOW_N, including power transitions and broken wires. J4 gates the driver only. A short to ground can imitate permission. PTT control is outside RigSwitch. Test with RF disconnected. A stalled shaft or interrupted move can leave the switch between detents. The panel test cannot operate the motor. Complete the UART target and fault handling first.
+- Verify ENN remains high and STEP idle during boot, reset, flash, brownout and fault handling. The board has no station input. Keep RF off throughout switching and settling.
 - With the gear train disconnected, validate driver readback, current, VM overshoot and temperature, then measure torque against each switch. Use the [harness and motor checks](MOTORS.md). Repeat in the closed case. Record faults, torque margin, shaft angle, settling and radio noise before any release.

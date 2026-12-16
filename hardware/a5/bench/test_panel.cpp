@@ -24,7 +24,7 @@ struct Bus {
 };
 
 int main() {
-  rigswitch_a53::Panel panel;
+  rigswitch_a54::Panel panel;
   Bus bus;
   uint8_t keys = 0;
   assert(panel.poll(bus, keys) && keys == 0);
@@ -50,5 +50,5 @@ int main() {
   assert(panel.poll(bus, keys) && keys == 63);
   bus.reg[3] = 0xff;
   assert(!panel.poll(bus, keys));
-  std::puts("A5.3 panel masks, debounce, reset and bus failures passed");
+  std::puts("A5.4 panel masks, debounce, reset and bus failures passed");
 }

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.3. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.4. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
@@ -80,12 +80,13 @@ def two(ref, val, code, x, y, a, b, style="0603", rot=0, s=0):
 def r(n, val, x, y, a, b=G, rot=0, s=0):
     code = {
         "10k": 25804,
+        "100k": 25803,
+        "22k": 31850,
         "1k": 21190,
         "2k": 22975,
         "4k7": 23162,
         "5k1": 23186,
         "22R": 23345,
-        "2k2": 4190,
         "0R10": 2903496,
     }[val]
     two(
@@ -97,12 +98,12 @@ def c(n, x, y, a=V, b=G, val="100n", rot=0, s=0):
     code = {
         "100n": 14663,
         "22n": 77571,
+        "47p": 1671,
         "2u2": 23630,
         "1u": 1592,
         "10u": 96446,
         "22u": 45783,
         "10u50": 440198,
-        "1n": 100040,
         "100u35": 2836437,
     }[val]
     two(
@@ -156,7 +157,7 @@ place(
     0,
     (19, 18.5),
     esp,
-    "GND 3V3 RESET - - - - RUN_N STEP STRAP8 - - DM DP BOOT TMC_TX - TMC_RX DIAG SDA SCL - - EN_MON - RX_MON DIR GND"
+    "GND 3V3 RESET - - - - ENN STEP STRAP8 - - DM DP BOOT TMC_TX - TMC_RX DIAG SDA SCL - - UART_RX UART_TX - DIR GND"
     + 9 * " GND",
     "GND VCC EN IO4 IO5 IO6 IO7 IO0 IO1 IO8 IO10 IO11 IO12 IO13 IO9 IO18 IO19 IO20 IO21 IO22 IO23 NC IO15 RXD0 TXD0 IO3 IO2 GND"
     + 9 * " EP",
@@ -167,13 +168,10 @@ r(1, "10k", 15.8, 10.8, "RESET", V, 180)
 c(4, 15.8, 12.4, "RESET", val="1u", rot=180)
 r(2, "10k", 15.5, 20.1, "STRAP8", V, 180)
 r(3, "10k", 38.5, 24.4, "BOOT", V)
-r(4, "10k", 15.6, 17, "RUN_N", V, 180)
 r(5, "4k7", 38.5, 18.8, "SDA", V)
 r(6, "4k7", 38.5, 17.2, "SCL", V)
-r(7, "4k7", 39.8, 53.3, "RX_MON", "RX_OK_N")
-r(29, "4k7", 46.6, 46.7, "EN_MON", "ALLOW_N")
 r(8, "1k", 38.5, 22.6, "TMC_TX", "TMC_RX")
-for i, net in enumerate(["GND", "RESET", "BOOT", "3V3", "TMC_RX", "SCL", "SDA"]):
+for i, net in enumerate(["GND", "RESET", "BOOT", "3V3", "TMC_RX", "SCL", "SDA", "UART_RX", "UART_TX", G]):
     place(
         "TP" + str(i + 1),
         net,
@@ -215,77 +213,15 @@ r(11, "10k", 55.8, 15, "VREF", "V5", 270)
 r(12, "2k", 51.3, 8.8, "VREF", G, 90)
 r(13, "4k7", 43, 25.9, "ENN", V)
 c(12, 40.1, 17.9, M, val="100u35", rot=180, s=1)
-# Sibling XH housings with different pin counts, keyed by the shrouds.
-for j, x, y, nets in [(3, 48, 3.8, "B1 B2 A1 A2"), (4, 47, 59.6, "RX_EXT GND EN_EXT")]:
-    count = len(nets.split())
-    place(
-        "J" + str(j),
-        f"XH-2.50-{count}P",
-        7429630 + count,
-        x,
-        y,
-        1,
-        (13 if j == 3 else 10.4, 6),
-        [((i - (count - 1) / 2) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(count)],
-        nets,
-        rot=180,
-    )
+# Motor harness. No external permission harness on A5.4.
+place(
+    "J3", "XH-2.50-4P", 7429634, 48, 3.8, 1, (13, 6),
+    [((i - 1.5) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(4)],
+    "B1 B2 A1 A2", rot=180,
+)
 # Ceramic reservoirs on both sides of the bridge. Keep the motor loop local.
 c(22, 42.6, 7.1, M, val="10u50", rot=180)
 c(23, 42, 22.9, M, val="10u50", rot=180)
-# J4. Positive ESD clamps precede 1k series resistors. Pull-ups are on
-# the filtered side. An open contact inhibits drive with a healthy pull-up.
-# A short to ground can mimic a closed contact. This is not a TX interlock.
-for i, x, raw, filt, out in [
-    (9, 42.6, "RX_EXT", "RX_F", "RX_OK_N"),
-    (10, 51.4, "EN_EXT", "EN_F", "ALLOW_N"),
-]:
-    left = i == 9
-    place(
-        "U" + str(i),
-        "LVC1G17",
-        10425,
-        x,
-        50.9,
-        1,
-        (3.6, 2.3),
-        rows(3, 0.65, 1.1, 1, 0.38, -1)[:4] + [(-1.1, -0.65, 1, 0.38)],
-        ["-", filt, G, out, V],
-        "NC A GND Y VCC",
-    )
-    c(15 + i, x, 48.6, s=1)
-    c(17 + i, x + 2.8, 51.1, filt, val="1n", rot=270, s=1)
-    two(
-        "D" + str(i),
-        "ESD5Z5.0",
-        82044,
-        44.5 if left else 49.5,
-        57.1,
-        raw,
-        G,
-        "SOD523",
-        0 if left else 180,
-    )
-    r(i + 21, "1k", x + 1.1, 54.1, raw, filt, 90, 1)
-    r(i + 5, "10k", x + 2.8, 54.1, filt, V, 270, 1)
-for i, x, n in [
-    (7, 43, "RUN_N RX_OK_N GND STOP_N 3V3"),
-    (8, 48, "STOP_N ALLOW_N GND ENN 3V3"),
-]:
-    place(
-        "U" + str(i),
-        "LVC1G32",
-        7840,
-        x,
-        51,
-        0,
-        (3.6, 2.3),
-        rows(3, 0.65, 1.1, 1, 0.38)[:4] + [(1.1, -0.65, 1, 0.38)],
-        n,
-        "A B GND Y VCC",
-    )
-    c(i + 6, x, 48.6, rot=180)
-
 # Front panel. TCA9555 resets to inputs. Preload LED latches before enabling outputs.
 place(
     "U4",
@@ -383,8 +319,8 @@ place(
     "USBP GND USBM USBM VBUS USBP",
     "IO1 GND IO2 IO2 VBUS IO1",
 )
-r(18, "22R", 16.4, 27.7, "DM", "USBM", 270)
-r(19, "22R", 18.2, 27.7, "DP", "USBP", 270)
+r(18, "22R", 16.6, 27.5, "DM", "USBM", 270)
+r(19, "22R", 19.7, 27.7, "DP", "USBP", 270)
 c(16, 8.9, 38.2, "VBUS", s=1)
 # Centre positive barrel, bottom. Third terminal is the unused switched contact.
 place(
@@ -407,7 +343,7 @@ place(
 two("F1", "2A PTC", 18198343, 10.6, 25.2, "RAW", "FUSED", "1812", 180)
 two("D7", "SS54B", 32513, 4.3, 24.95, M, "FUSED", "SMB", 90)
 two("D8", "SMBJ15A", 113988, 3.0, 17.0, M, G, "SMB", 270)
-# 3.3 V buck. EN has an internal pull-up. Feedback 10k over 2k2.
+# 3.3 V buck. EN has an internal pull-up. Feedback 100k over 22k with 47 pF feedforward.
 place(
     "U5",
     "TPS54302",
@@ -426,8 +362,9 @@ c(19, 27, 47.5, "SW", "BST")
 two("L1", "10uH", 181721, 20.4, 44.7, "SW", V, "L", 180)
 c(20, 15, 45, val="22u", rot=270)
 c(21, 12.6, 45, val="22u", rot=270)
-r(27, "10k", 28.5, 53, "FB", V)
-r(28, "2k2", 30.8, 50.8, "FB")
+r(27, "100k", 28.5, 53, "FB", V)
+c(28, 28.5, 54.5, "FB", V, val="47p")
+r(28, "22k", 30.8, 50.8, "FB")
 
 # Remove laminate under the antenna. Preserve the post notches of the A5 gauge.
 from math import pi, cos, sin

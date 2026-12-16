@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.3") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.4") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -168,6 +168,12 @@ def pcb():
         st += f'(via (at {at(x, y)}) (size {VIA_DIAMETER}) (drill {VIA_DRILL}) (layers "F.Cu" "B.Cu") (net {nets.index(G) + 1}))\n'
     for n, l in [("GND", "In1"), ("3V3", "In2"), ("GND", "F"), ("GND", "B")]:
         st += f'(zone (net {nets.index(n) + 1}) (net_name "{n}") (layer "{l}.Cu") (hatch edge .5) (connect_pads yes (clearance .21)) (min_thickness .16) (fill yes (thermal_gap .25) (thermal_bridge_width .25)) (polygon (pts {poly})))\n'
+    # GND reference under the B.Cu USB trunk and ESD launches.
+    ref = " ".join(f"(xy {at(x, y)})" for x, y in [
+        (13.85, 27.85), (16.00, 27.85), (16.00, 46.5),
+        (5.3, 46.5), (5.3, 42.35), (13.85, 42.35)
+    ])
+    st += f'(zone (net {nets.index(G) + 1}) (net_name "GND") (layer "In2.Cu") (priority 2) (hatch edge .5) (connect_pads yes (clearance .21)) (min_thickness .16) (fill yes (thermal_gap .25) (thermal_bridge_width .25)) (polygon (pts {ref})))\n'
     keep = " ".join(
         f"(xy {at(x, y)})" for x, y in [(14.5, 0), (39.5, 0), (39.5, 7), (14.5, 7)]
     )
@@ -204,16 +210,17 @@ def pcb():
             ]
         )
     st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
-    st += silk(26, 31.8, "RIGSWITCH  A5.3", 1, 1)
-    st += silk(27.8, 57, "RIGSWITCH   /   A5.3", 1.32)
+    st += silk(26, 31.8, "RIGSWITCH  A5.4", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.4", 1.32)
     st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
-    st += silk(47, 54.9, "RX  G  EN")
     st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
+    # On the bottom view the negative-X edge is on the right.
+    st += silk(6.4, 13.1, "J1  OUT >", 1, 1)
+    st += silk(39, 58.5, "UART0   3V3", 1)
     st += silk(20, 42, "USB DATA", 1.15, 1)
-    st += silk(31, 59.6, "1 RX   2 GND   3 EN", 1, 1)
     st += silk(48, 10.15, "MOTOR", 1.2, 1)
     st += silk(56, 43.4, "CAL", 1.15)
-    for i, t in enumerate(["G", "RST", "BT", "3V", "RX", "CL", "DA"]):
+    for i, t in enumerate(["G", "RST", "BT", "3V", "MR", "CL", "DA", "RX", "TX", "G"]):
         st += silk(15 + 3 * i, 62.45, t)
     for x, y, b in [
         (17.5, 7.14, 0),
@@ -222,10 +229,6 @@ def pcb():
         (36.35, 36.4, 1),
         (24.65, 49.1, 0),
         (14, 43.8, 1),
-        (40.95, 50.35, 0),
-        (46, 50.35, 0),
-        (44.55, 49.7, 1),
-        (53.35, 49.7, 1),
         (12.7, 22, 1),
     ]:
         st += f'(gr_circle (center {at(x, y)}) (end {at(x + 0.09, y)}) (stroke (width .16) (type solid)) (fill yes) (layer "{plane[b]}.SilkS"))'
@@ -235,8 +238,6 @@ def pcb():
         (42.5, 16.25, "+", 1),
         (2.1, 29.35, "K", 0),
         (3, 12.45, "K", 0),
-        (42.83, 57.1, "K", 0),
-        (51.2, 57.1, "K", 0),
     ]:
         st += silk(x, y, t, 1, b)
     save(".kicad_pcb", st + ")")
@@ -422,7 +423,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.3      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.4      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,
@@ -449,13 +450,13 @@ def schematic():
         0,
         0,
         "01    Supply and input protection",
-        ["J1 F1 D7 D8 C17 C18", "U5 C19 L1 C20 C21", "R27 R28 C22 C23"],
+        ["J1 F1 D7 D8 C17 C18", "U5 C19 L1 C20 C21", "R27 R28 C22 C23 C28"],
     )
     block(
         1,
         0,
         "02    ESP32-C6   /   boot and radio",
-        ["U2 C2 C3", "R1 C4 R2 R3 R4", "R5 R6 R7 R8 R29"],
+        ["U2 C2 C3", "R1 C4 R2 R3", "R5 R6 R8"],
     )
     block(
         2,
@@ -473,8 +474,8 @@ def schematic():
     block(
         2,
         1,
-        "06    Motion inhibit   /   open inhibits",
-        ["J4 D9 D10 R30 R31", "U9 C24 C26 R14 U7 C13", "U10 C25 C27 R15 U8 C14"],
+        "06    UART0 recovery   /   3.3 V",
+        ["TP8", "TP9", "TP10"],
     )
     for i in range(3):
         a, b = 2 * i + 1, 2 * i + 2
@@ -488,19 +489,19 @@ def schematic():
     note(
         16,
         344,
-        "TCA9555 at 0x20. Set 03=FF before 07=C0. Keys active low. Motor requires RUN_N, RX_OK_N and ALLOW_N all low.",
+        "TCA9555 at 0x20. Set 03=FF before 07=C0. Keys active low. GPIO0 controls ENN. R13 holds ENN high at reset.",
         1.65,
     )
     note(
         16,
         354,
-        "J4 pins 1 / 2 / 3 = RX / GND / ALLOW. Dry contacts only. Never connect a transmitter keying voltage. No switching during RF transmission.",
+        "UART0 recovery. TP8 RX, TP9 TX, TP10 GND. Use 3.3 V logic and cross RX/TX. TP5 MR is the motor bus.",
         1.65,
     )
     note(
         16,
         364,
-        "Flash with DC applied and J4 open. Hold BT low across RESET for recovery. Verify motor current before coupling the selector.",
+        "Flash with DC applied and J3 disconnected. Hold BT low across RESET for recovery. Verify motor current before coupling the selector.",
         1.65,
     )
     assert set(parts) == used, set(parts) - used
