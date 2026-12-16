@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.1") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.2") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -173,55 +173,72 @@ def pcb():
     )
     st += f'(zone (net 0) (net_name "") (layers "*.Cu") (hatch edge .5) (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed) (copperpour not_allowed) (footprints allowed)) (polygon (pts {keep})))'
 
-    def silk(x, y, t, h=0.8, b=0):
+    from silk import front, back, mark, gear
+
+    def silk(x, y, t, h=1, b=0, rot=0):
+        thick = max(0.16, h * 0.16)
         return (
-            f'(gr_text "{t}" (at {at(x, y)}) (layer "{plane[b]}.SilkS") (effects {font(h)}'
+            f'(gr_text "{t}" (at {at(x, y)} {rot}) (layer "{plane[b]}.SilkS") (effects (font (size {num(h)} {num(h * 0.82)}) (thickness {num(thick)}))'
             + (" (justify mirror)" if b else "")
             + "))"
         )
 
-    for x, y, t, h, b in [
-        (33, 56.5, "RIGSWITCH   /   A5.1", 1.15, 0),
-        (49, 28, "RIGPLANE", 1.1, 1),
-        (48, 7.8, "A2   A1   B2   B1", 0.8, 1),
-        (47, 54.9, "RX  G  EN", 0.8, 0),
-        (19, 16, "12V DC   + TIP", 0.8, 1),
-        (18, 42, "USB DATA", 0.8, 1),
-    ]:
-        st += silk(x, y, t, h, b)
+    for b, items in enumerate((front, back)):
+        for ref, x, y, *rot in items:
+            st += silk(x, y, ref, 1, b, rot[0] if rot else 0)
+    assert {k[0] for k in front + back} == {a.ref for a in parts.values() if a.code}
+
+    def polygon(pts):
+        return (
+            "(gr_poly (pts "
+            + " ".join(f"(xy {at(x, y)})" for x, y in pts)
+            + ') (stroke (width 0.16) (type solid)) (fill yes) (layer "B.SilkS"))'
+        )
+
+    st += polygon([(16 - x * 1.17, 30 + y * 1.17) for x, y in gear])
+    for u, v, w, h in mark:
+        st += polygon(
+            [
+                (36 - (px - 32) * 0.14, 30 + (py - 32) * 0.14)
+                for px, py in ((u, v), (u + w, v), (u + w, v + h), (u, v + h))
+            ]
+        )
+    st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
+    st += silk(26, 31.8, "RIGSWITCH  A5.2", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.2", 1.32)
+    st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
+    st += silk(47, 54.9, "RX  G  EN")
+    st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
+    st += silk(20, 42, "USB DATA", 1.15, 1)
+    st += silk(31, 59.6, "1 RX   2 GND   3 EN", 1, 1)
+    st += silk(48, 10.15, "MOTOR", 1.2, 1)
+    st += silk(56, 43.4, "CAL", 1.15)
     for i, t in enumerate(["G", "RST", "BT", "3V", "RX", "CL", "DA"]):
-        st += silk(15 + i * 3, 62.3, t, 0.8)
-    for i, x in enumerate([8, 20, 32, 44, 56, 56]):
-        st += silk(x, 28 if i < 5 else 45, "CAL" if i == 5 else str(i + 1), 0.9)
+        st += silk(15 + 3 * i, 62.45, t)
     for x, y, b in [
-        (17.2, 7, 0),
-        (43.9, 18, 0),
+        (17.5, 7.14, 0),
+        (43.85, 18, 0),
         (49.7, 29.15, 1),
         (36.35, 36.4, 1),
-        (24.4, 49.1, 0),
+        (24.65, 49.1, 0),
         (14, 43.8, 1),
-        (41.05, 50.35, 0),
+        (40.95, 50.35, 0),
         (46, 50.35, 0),
+        (44.55, 49.7, 1),
+        (53.35, 49.7, 1),
         (12.7, 22, 1),
     ]:
-        st += f'(gr_circle (center {at(x, y)}) (end {at(x + 0.18, y)}) (stroke (width .12) (type solid)) (fill yes) (layer "{plane[b]}.SilkS"))'
+        st += f'(gr_circle (center {at(x, y)}) (end {at(x + 0.09, y)}) (stroke (width .16) (type solid)) (fill yes) (layer "{plane[b]}.SilkS"))'
     for i, x in enumerate([8, 20, 32, 44, 56, 56]):
-        st += silk(x - 2.2, 38.5 if i < 5 else 55.5, "K")
+        st += silk(x - 1.97, 38.5 if i < 5 else 55.5, "K")
     for x, y, t, b in [
         (42.5, 16.25, "+", 1),
-        (4.3, 28.98, "K", 0),
-        (2.6, 13.05, "K", 0),
-        (43, 57.1, "K", 0),
-        (51, 57.1, "K", 0),
-        (47, 62, "J4", 0),
-        (48, 1.45, "J3", 0),
-        (49, 24.8, "U3", 0),
-        (44, 27.8, "U1", 1),
-        (31, 27.4, "U2", 0),
-        (21, 19.6, "J1  +", 1),
-        (15, 47.7, "J2", 1),
+        (2.1, 29.35, "K", 0),
+        (3, 12.45, "K", 0),
+        (42.83, 57.1, "K", 0),
+        (51.2, 57.1, "K", 0),
     ]:
-        st += silk(x, y, t, 0.8, b)
+        st += silk(x, y, t, 1, b)
     save(".kicad_pcb", st + ")")
     save(
         ".kicad_pro",
@@ -234,10 +251,13 @@ def pcb():
                             "min_track_width": 0.15,
                             "min_via_diameter": 0.55,
                             "min_through_hole_diameter": 0.25,
-                            "min_via_annular_width": 0.12,
+                            "min_via_annular_width": 0.15,
                             "min_copper_edge_clearance": 0.3,
                             "min_hole_clearance": 0.2,
                             "min_hole_to_hole": 0.25,
+                            "min_silk_clearance": 0.15,
+                            "min_text_height": 1.0,
+                            "min_text_thickness": 0.15,
                         }
                     }
                 },
@@ -402,7 +422,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.1      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.2      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,

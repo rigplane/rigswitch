@@ -1,5 +1,6 @@
-# A5.1 release gates
+# A5.2 release gates
 
+- [x] Revise key patterns and component labels, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
 - [ ] Compare every package and polarity with supplier drawings and JLC preview. Audit the RF cutout, USB pair and thermal paths.
 - [ ] Validate the harness, actuator height, indicator windows and mechanical gauge.
 - [ ] Implement the disabled-by-default UART and key panel firmware target.

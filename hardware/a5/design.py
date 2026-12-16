@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.1. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.2. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
@@ -40,9 +40,9 @@ def two(ref, val, code, x, y, a, b, style="0603", rot=0, s=0):
         "0603": (0.8, 0.9, 0.95),
         "0805": (1, 1.1, 1.4),
         "1206": (1.5, 1.3, 1.8),
-        "1812": (2.1, 1.65, 3.5),
-        "SMB": (2.3, 2.2, 2.25),
-        "L": (2.15, 2, 4.8),
+        "1812": (2.615, 1.78, 3.15),
+        "SMB": (2.3, 2.4, 2.8),
+        "L": (2.5, 2, 2.5),
         "AL": (2.4, 3.4, 1.7),
     }[style]
     dx, dy = [(pitch, 0), (0, -pitch), (-pitch, 0), (0, pitch)][rot // 90]
@@ -51,6 +51,8 @@ def two(ref, val, code, x, y, a, b, style="0603", rot=0, s=0):
     u, v = 2 * abs(dx) + w, 2 * abs(dy) + h
     if style == "AL":
         u, v = 8.4, 6.8
+    if style == "1812":
+        v = 3.5
     if style == "SMB":
         if dy:
             u = 3.9
@@ -309,10 +311,23 @@ for i, (x, y) in enumerate(
         y,
         0,
         (10.6, 6.5),
-        [(dx, dy, 1.8, 1.35) for dy in (-2.25, 2.25) for dx in (-4.15, 4.15)],
+        [(dx, dy, 1.45, 1.0) for dy in (-2.25, 2.25) for dx in (-3.975, 3.975)],
         [f"K{i}", f"K{i}", G, G],
     )
-    two("D" + str(i), "RED", 2286, x, y + 5.7, f"L{i}", f"LED{i}")
+    # KT-0603R drawing p.2 numbers the anode 1, cathode 2. K faces left.
+    place(
+        f"D{i}",
+        "RED",
+        2286,
+        x,
+        y + 5.7,
+        0,
+        (2.1, 0.9),
+        [(0.7, 0, 0.7, 0.7), (-0.7, 0, 0.7, 0.7)],
+        [f"LED{i}", f"L{i}"],
+        "A K",
+        90,
+    )
     r(20 + i, "1k", x + 3.5, y + 5.7 - (1.3 if i == 6 else 0), f"LED{i}", V)
 # Service port, mirrored from the manufacturer's front-side land pattern.
 usb = [
@@ -335,9 +350,9 @@ usb = [
         )
     ]
     + [
-        (x, y, 1.3, h, d, 0.8)
+        (x, y, 1.3, h, d, 0.75)
         for x in (-4.325, 4.325)
-        for y, h, d in [(-1.706, 2.1, 1.5), (2.474, 1.85, 1.2)]
+        for y, h, d in [(-1.706, 2.2, 1.7), (2.474, 1.96, 1.5)]
     ]
     + [(x, -1.206, 0.65, 0.65, 0.65, 0.65) for x in (-2.9, 2.9)]
 ]
@@ -381,9 +396,9 @@ place(
     1,
     (14.4, 9.5),
     [
-        (6.5, 0, 1.9, 2.55, 1, 1.6),
-        (0.5, 0, 1.9, 2.55, 1, 1.6),
-        (3.5, -4.7, 2.55, 1.9, 1.6, 1),
+        (6.5, 0, 1.9, 2.55, 1, 2.0),
+        (0.5, 0, 1.9, 2.55, 1, 2.0),
+        (3.5, -4.7, 2.55, 1.9, 2.0, 1),
     ],
     "RAW GND -",
     "TIP SLEEVE NC",
@@ -391,7 +406,7 @@ place(
 )
 two("F1", "2A PTC", 18198343, 10.6, 25.2, "RAW", "FUSED", "1812", 180)
 two("D7", "SS54B", 32513, 4.3, 24.95, M, "FUSED", "SMB", 90)
-two("D8", "SMBJ15A", 113988, 2.6, 17.0, M, G, "SMB", 270)
+two("D8", "SMBJ15A", 113988, 3.0, 17.0, M, G, "SMB", 270)
 # 3.3 V buck. EN has an internal pull-up. Feedback 1.5k over 330R.
 place(
     "U5",
@@ -408,7 +423,7 @@ place(
 c(17, 23.5, 50, M, val="10u50", rot=90)
 c(18, 21.5, 50, M, rot=90)
 c(19, 27, 47.5, "SW", "BST")
-two("L1", "10uH", 181721, 20, 44.7, "SW", V, "L", 180)
+two("L1", "10uH", 181721, 20.4, 44.7, "SW", V, "L", 180)
 c(20, 15, 45, val="22u", rot=270)
 c(21, 12.6, 45, val="22u", rot=270)
 r(27, "1k5", 28.5, 53, "FB", V)

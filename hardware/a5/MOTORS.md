@@ -1,12 +1,41 @@
-# RigSwitch A5.1 · drive and harness
+# RigSwitch A5.2 · drive and harness
+
+**Selected for the A5.2 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
+
+## Harnesses for the selected motor and board
+
+| Harness | Terminations | Prototype target |
+|---|---|---|
+| H-MOT | PH 6-way at the motor, XH 4-way at J3 | 100 ±5 mm of free wire between housing exits, four stranded AWG26 wires. Add strip and crimp allowances separately |
+| H-EN | XH 3-way at J4 to two isolated normally open contacts sharing the board return | Start with a [200 mm pigtail](https://www.adafruit.com/product/4873) for the bench. Cut after selecting exit, strain relief and external contacts |
+
+The motor drawing lists a 1000 ±15 mm UL1007 AWG26 lead with a PH-6 end and an M20-1060400 end. Confirm the shipment includes it. Retain the PH end, dry-fit, shorten and crimp XHP-4 at J3. The original 2.54 mm end is incompatible with the 2.50 mm XH socket. A [pre-crimped 1 m lead](https://bc-robotics.com/shop/jst-ph-to-jst-xh-stepper-motor-cable/) is a bench alternative if replenished. Check pin order even on a ready-made lead.
+
+| Motor PH position by manufacturer drawing | Phase | J3 pad |
+|---|---|---|
+| 1 | A+ | 3 |
+| 3 | B+ | 1 |
+| 4 | A− | 4 |
+| 6 | B− | 2 |
+
+Leave 2 and 5 empty. Use the drawing's indexed motor view. Confirm actual winding pairs with all power disconnected before crimping. At the loose J3 plug expect 3.24–3.96 Ω between 1–2 and 3–4 near 25 °C after lead compensation. Check for isolation between windings and to the case. A continuity test checks pairs only. Check direction unloaded. Never hot-plug.
+
+Proposed route in housing XYZ (mm), with the motor header toward +Y. Assumed wire exits at J3 and the motor. The centreline below measures 61.94 mm. The 4 mm diameter swept bundle had no solid overlap with the A5 chassis, A5.1 lid study or 42.3 × 42.3 × 23 motor envelope. The 38 mm allowance, actual mating plugs, bend radii and cable retention still need a fit check. Keep slack out of both gears.
+
+    (2,28,33) (2,28,27) (8,22,27) (12,21,26) (22,21,26)
+    (26,27,26) (30,29.8,26) (41,29.8,26) (47,26,25.6) (50,26,25.6)
+
+J4 pin 1 is RX_EXT, 2 GND and 3 EN_EXT. Both inputs must close to GND for motion. Leave open during initial disabled tests. No dedicated J4 housing exit has been validated. Sensor, LEDs and switches are on the PCB. External supply and USB service leads connect directly to J1 and J2. See [interfaces](README.md).
+
+## Existing short motor, identification pending
 
 Use a bipolar two-phase motor. The photo shows a six-position motor header without a cable. The short motor marking is consistent with 17HS4023. Its manufacturer and winding variant are unconfirmed. The four populated positions below come from the [SM-17HS4023 drawing, page 2](https://cdn.webshopapp.com/shops/304271/files/349266523/sm-17hs4023.pdf). Never use a wire colour to establish continuity. The drawing itself shows two colour conventions.
 
-## Harness H-MOT (off-board)
+### SM-17HS4023 drawing only
 
 **View from the shaft end, shaft pointing at the observer, connector at the bottom.** Count the six locations from left to right **in that drawing view only**. These are local position indices. Looking into the loose plug can mirror the order. Use J3 pad numbers, with pad 1 identified by the PCB, when terminating the other end.
 
-| Motor location | Drawing | J3 pad | A5.1 bridge output |
+| Motor location | Drawing | J3 pad | A5.2 bridge output |
 |---|---|---|---|
 | 1 | A | 3 | A1 |
 | 2 | vacant | — | — |
@@ -30,7 +59,7 @@ Catalog snapshot on 2026-12-16. Prices exclude shipping, taxes and harness chang
 | [17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf) | 23 / 2.6 mm | 1 A / 3.6 Ω / 4 mH | 17 N·cm | 35.7 N·cm | $4.43 / $21.25 |
 | [17HS08-1004S](https://files.omc-stepperonline.com/17HS08-1004S_Full_Datasheet.pdf) | 21.5 / 4.1 mm | 1 A / 3.7 Ω / 4.5 mH | 16 N·cm | 33.6 N·cm | $7.99 / $38.05 |
 
-First sourcing candidate [17HE08-1004S](https://www.omc-stepperonline.com/e-series-nema-17-bipolar-1-8deg-17ncm-24-07oz-in-1a-42x42x23mm-4-wires-17he08-1004s) has a PH-6 connection and a long lead requiring retermination. The [shorter alternative](https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires-17hs08-1004s) has flying leads. Both were listed in US stock, with respective local surcharges of $0.41 and $3.54 per motor over the displayed base price. Confirm the quote for the chosen warehouse. Do not transfer the SM pin table blindly to other parts.
+Selected motor [17HE08-1004S](https://www.omc-stepperonline.com/e-series-nema-17-bipolar-1-8deg-17ncm-24-07oz-in-1a-42x42x23mm-4-wires-17he08-1004s) has a PH-6 connection and a long lead requiring retermination. The [shorter alternative](https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires-17hs08-1004s) has flying leads. Both were listed in US stock, with respective local surcharges of $0.41 and $3.54 per motor over the displayed base price. Confirm the quote for the chosen warehouse. Do not transfer the SM pin table blindly to other parts.
 
 The A5 mounting plane is X = 40 mm, inner wall X = 65.6 mm. The available 25.6 mm excludes wiring. A [40 mm 17HS4401S](https://www.handsontec.com/dataspecs/17HS4401S.pdf) exceeds the budget by 14.4 mm. Route the connector sideways. The nominal 11.45 mm side gap to a 42.3 mm body is before posts and wire bends. Test with the lid fitted. Measure actual shaft engagement. The SM drawing says 22 ±0.5 mm and the specifications say 21 mm. Both StepperOnline shafts are Ø5 × 20 ±1 mm with a 4.5 ±0.1 mm flat dimension and a 31 mm mounting pattern. Verify M3 depth separately (3.0 and 2.5 mm minimum tapped depths respectively). Check free rotation and actual screw engagement through the 6 mm wall.
 

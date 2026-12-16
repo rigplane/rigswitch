@@ -1,8 +1,8 @@
-# RigSwitch A5.1 controller
+# RigSwitch A5.2 controller
 
 **Engineering sample · 16 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected and J4 open during bring-up.
 
-**A5.1 changes the permission connector and monitor GPIOs.** Use the [motor drawings, cable map and current calculations](MOTORS.md) for J3. The 37 BOM lines cover 89 board placements. A motor, mating plugs, crimp contacts and cable are separate purchases.
+**A5.2 revises the lands and silkscreen, retaining the A5.1 pinout.** See the [fabrication review](DFM.md) for the changes, panel sizes and open issues. Use the [motor drawings, cable map and current calculations](MOTORS.md) for J3. The 37 BOM lines cover 89 board placements. A motor, mating plugs, crimp contacts and cable are separate purchases.
 
 Open [RigSwitch.kicad_pro](RigSwitch.kicad_pro) in KiCad 10. The schematic and board include project-local component definitions. They are board-specific, including pad numbering on the combined USB contacts. Use the supplied libraries when editing. The layout has no vendor STEP models.
 
@@ -71,7 +71,7 @@ U3 uses six 0.25 mm ground drills in the exposed pad with eight stencil aperture
 | TMC2226-SA-T C705366, 7136 | Prefer the integrated UART driver to C328952 at 10. Compare the same HTSSOP device in tube packaging through [Mouser](https://www.mouser.com/en/ProductDetail/Analog-Devices-Maxim-Integrated/TMC2226-SA). TMC2209 is a different land pattern |
 | SW1–SW6 C2837533, 199406 | Standard six millimetre SMT keys and discrete LEDs avoid the four remaining HOOYA illuminated keys. Qualify the exact pin pairs, travel and pad dimensions before accepting an alternative |
 
-Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. No JLC uploads, quotes, procurement or physical testing have been completed.
+Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. Factory preview, matched rotations, quotes, procurement and physical testing remain unconfirmed.
 
 1. Compare vendor drawings to the local footprints, especially pin 1, shell slots, connector pegs, HTSSOP EP, WROOM ground matrix and switch contact pairs. Check every rotation and bottom-side flip in JLC placement preview. CPL values describe the local design orientation. Machine zero angles remain unverified.
 2. Review thermal conduction, USB routing, Wi-Fi clearance and motor return paths. Fit a physical gauge with plugs and the mating cable harness. Review the independent transmitter interlock.
@@ -87,7 +87,7 @@ python3 generate.py
 ./verify.sh
 ```
 
-Generation overwrites the KiCad sources. Preserve manual edits before running it. The authoritative inputs are [design.py](design.py), [outline.json](outline.json) and [copper.txt](copper.txt). Copper rows use decimillimetre XY integers with layer 0 for top, 1 for bottom, v for through via and track width in millimetres. The generator adds planes, ground stitching, library footprints and the schematic. Reroute after changing placement. Verification alone does not regenerate the CAD sources. It refreshes assembly tables and writes review exports under build. The editable PCB needs a zone refill on first load.
+Generation overwrites the KiCad sources. Preserve manual edits before running it. The authoritative inputs are [design.py](design.py), [outline.json](outline.json), [silk.py](silk.py), [oshw.json](oshw.json) and [copper.txt](copper.txt). Copper rows use decimillimetre XY integers with layer 0 for top, 1 for bottom, v for through via and track width in millimetres. The generator adds planes, ground stitching, library footprints and the schematic. Reroute after changing placement. Verification alone does not regenerate the CAD sources. It refreshes assembly tables and writes review exports under build. The editable PCB needs a zone refill on first load.
 
 Reference drawings and data sheets are linked by component in the sourcing sheet. Also see [Espressif layout](https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html), [TMC2226](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2226_datasheet_rev1.09.pdf), [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf), [PCF8575](https://www.ti.com/lit/ds/symlink/pcf8575.pdf) and [Kinghelm switch](https://www.kinghelm.net/productDetail/12240242).
 
