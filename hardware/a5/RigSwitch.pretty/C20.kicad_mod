@@ -1,0 +1,5 @@
+(footprint "C20" (version 20240108) (generator "pcbnew") (layer "F.Cu")
+(property "Reference" "C20" (at 0 -2.55) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.104))))
+(property "Value" "22u" (at 0 2.55) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.104))))(property "LCSC" "C45783" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.9 0.9) (thickness 0.144))))(property "Datasheet" "https://jlcpcb.com/partdetail/C45783" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.9 0.9) (thickness 0.144))))(attr smd)(fp_rect (start -0.7 -1.55) (end 0.7 1.55) (stroke (width 0.05) (type solid)) (fill none) (layer "F.Fab"))(fp_rect (start -0.76 -1.61) (end 0.76 1.61) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+(pad "1" smd rect (at 0 -1) (size 1.4 1.1)  (layers "F.Cu" "F.Mask" "F.Paste") )
+(pad "2" smd rect (at 0 1) (size 1.4 1.1)  (layers "F.Cu" "F.Mask" "F.Paste") ))
