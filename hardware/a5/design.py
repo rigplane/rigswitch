@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.1. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
@@ -36,6 +36,7 @@ def place(ref, val, code, x, y, side, size, pins, nets, names="", rot=0):
 
 def two(ref, val, code, x, y, a, b, style="0603", rot=0, s=0):
     pitch, w, h = {
+        "SOD523": (0.71, 0.61, 0.52),
         "0603": (0.8, 0.9, 0.95),
         "0805": (1, 1.1, 1.4),
         "1206": (1.5, 1.3, 1.8),
@@ -51,7 +52,10 @@ def two(ref, val, code, x, y, a, b, style="0603", rot=0, s=0):
     if style == "AL":
         u, v = 8.4, 6.8
     if style == "SMB":
-        v = 3.9
+        if dy:
+            u = 3.9
+        else:
+            v = 3.9
     if style == "L":
         v = 5.5
     names = {"D": "K A", "C": "POS NEG" if style == "AL" else ""}.get(ref[0], "")
@@ -96,7 +100,8 @@ def c(n, x, y, a=V, b=G, val="100n", rot=0, s=0):
         "10u": 96446,
         "22u": 45783,
         "10u50": 440198,
-        "100u25": 2836443,
+        "1n": 100040,
+        "100u35": 2836437,
     }[val]
     two(
         "C" + str(n),
@@ -106,7 +111,7 @@ def c(n, x, y, a=V, b=G, val="100n", rot=0, s=0):
         y,
         a,
         b,
-        {"22u": "0805", "10u50": "0805", "100u25": "AL"}.get(val, "0603"),
+        {"22u": "0805", "10u50": "0805", "100u35": "AL"}.get(val, "0603"),
         rot,
         s,
     )
@@ -149,7 +154,7 @@ place(
     0,
     (19, 18.5),
     esp,
-    "GND 3V3 RESET - - - - RUN_N STEP STRAP8 - - DM DP BOOT TMC_TX - TMC_RX DIAG SDA SCL - - ALLOW_N RX_MON - DIR GND"
+    "GND 3V3 RESET - - - - RUN_N STEP STRAP8 - - DM DP BOOT TMC_TX - TMC_RX DIAG SDA SCL - - EN_MON - RX_MON DIR GND"
     + 9 * " GND",
     "GND VCC EN IO4 IO5 IO6 IO7 IO0 IO1 IO8 IO10 IO11 IO12 IO13 IO9 IO18 IO19 IO20 IO21 IO22 IO23 NC IO15 RXD0 TXD0 IO3 IO2 GND"
     + 9 * " EP",
@@ -163,7 +168,8 @@ r(3, "10k", 38.5, 24.4, "BOOT", V)
 r(4, "10k", 15.6, 17, "RUN_N", V, 180)
 r(5, "4k7", 38.5, 18.8, "SDA", V)
 r(6, "4k7", 38.5, 17.2, "SCL", V)
-r(7, "1k", 38.5, 11.8, "RX_MON", "RX_OK_N")
+r(7, "4k7", 39.8, 53.3, "RX_MON", "RX_OK_N")
+r(29, "4k7", 46.6, 46.7, "EN_MON", "ALLOW_N")
 r(8, "1k", 38.5, 22.6, "TMC_TX", "TMC_RX")
 for i, net in enumerate(["GND", "RESET", "BOOT", "3V3", "TMC_RX", "SCL", "SDA"]):
     place(
@@ -194,36 +200,72 @@ place(
     "OB1 BRB VS OB2 ENN GND CPO CPI VCP SPREAD 5VOUT MS1 NC MS2 DIAG INDEX CLK PDN_UART VCC_IO STEP VREF GND DIR STDBY OA2 VS BRA OA1 EP",
     90,
 )
-r(9, "0R10", 42.8, 9.3, "RA", G, 180)
+r(9, "0R10", 42.02, 9.62, "RA", G, 180)
 r(10, "0R10", 41.9, 18.2, "RB", G, 90)
 c(5, 45.8, 8.0, M, rot=90)
 c(6, 45.3, 21.8, M)
-c(7, 49, 20.7, "CP0", "CP1")
+c(7, 49, 20.7, "CP0", "CP1", val="22n")
 c(8, 49, 22.4, "VCP", M, rot=180)
 c(9, 52.5, 20.6, "V5", val="2u2")
 c(10, 54.7, 10, V, rot=90)
 c(11, 49.4, 8.8, "VREF", rot=90)
 r(11, "10k", 55.8, 15, "VREF", "V5", 270)
 r(12, "2k", 51.3, 8.8, "VREF", G, 90)
-r(13, "4k7", 45, 24.4, "ENN", V)
-c(12, 38.9, 12.3, M, val="100u25", s=1)
-# Motor connector and separate pairs of normally open dry contacts.
-for j, x, y, nets in [
-    (3, 48, 3.8, "B1 B2 A1 A2"),
-    (4, 47, 59.6, "RX_OK_N GND ALLOW_N GND"),
-]:
+r(13, "4k7", 43, 25.9, "ENN", V)
+c(12, 40.1, 17.9, M, val="100u35", rot=180, s=1)
+# Sibling XH housings with different pin counts, keyed by the shrouds.
+for j, x, y, nets in [(3, 48, 3.8, "B1 B2 A1 A2"), (4, 47, 59.6, "RX_EXT GND EN_EXT")]:
+    count = len(nets.split())
     place(
         "J" + str(j),
-        "XH-2.50-4P",
-        7429634,
+        f"XH-2.50-{count}P",
+        7429630 + count,
         x,
         y,
         1,
-        (13, 6),
-        [((i - 1.5) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(4)],
+        (13 if j == 3 else 10.4, 6),
+        [((i - (count - 1) / 2) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(count)],
         nets,
         rot=180,
     )
+# Ceramic reservoirs on both sides of the bridge. Keep the motor loop local.
+c(22, 42.6, 7.1, M, val="10u50", rot=180)
+c(23, 42, 22.9, M, val="10u50", rot=180)
+# J4. Positive ESD clamps precede 1k series resistors. Pull-ups are on
+# the filtered side. An open contact inhibits drive with a healthy pull-up.
+# A short to ground can mimic a closed contact. This is not a TX interlock.
+for i, x, raw, filt, out in [
+    (9, 42.6, "RX_EXT", "RX_F", "RX_OK_N"),
+    (10, 51.4, "EN_EXT", "EN_F", "ALLOW_N"),
+]:
+    left = i == 9
+    place(
+        "U" + str(i),
+        "LVC1G17",
+        10425,
+        x,
+        50.9,
+        1,
+        (3.6, 2.3),
+        rows(3, 0.65, 1.1, 1, 0.38, -1)[:4] + [(-1.1, -0.65, 1, 0.38)],
+        ["-", filt, G, out, V],
+        "NC A GND Y VCC",
+    )
+    c(15 + i, x, 48.6, s=1)
+    c(17 + i, x + 2.8, 51.1, filt, val="1n", rot=270, s=1)
+    two(
+        "D" + str(i),
+        "ESD5Z5.0",
+        82044,
+        44.5 if left else 49.5,
+        57.1,
+        raw,
+        G,
+        "SOD523",
+        0 if left else 180,
+    )
+    r(i + 21, "1k", x + 1.1, 54.1, raw, filt, 90, 1)
+    r(i + 5, "10k", x + 2.8, 54.1, filt, V, 270, 1)
 for i, x, n in [
     (7, 43, "RUN_N RX_OK_N GND STOP_N 3V3"),
     (8, 48, "STOP_N ALLOW_N GND ENN 3V3"),
@@ -241,8 +283,7 @@ for i, x, n in [
         "A B GND Y VCC",
     )
     c(i + 6, x, 48.6, rot=180)
-r(14, "10k", 41, 54, "RX_OK_N", V)
-r(15, "10k", 50, 54, "ALLOW_N", V)
+
 # Front panel. PCF outputs default high, write 1 to every key input.
 place(
     "U4",
@@ -327,8 +368,8 @@ place(
     "USBP GND USBM USBM VBUS USBP",
     "IO1 GND IO2 IO2 VBUS IO1",
 )
-r(18, "22R", 16.4, 27.1, "DM", "USBM", 270)
-r(19, "22R", 18.2, 27.1, "DP", "USBP", 270)
+r(18, "22R", 16.4, 27.7, "DM", "USBM", 270)
+r(19, "22R", 18.2, 27.7, "DP", "USBP", 270)
 c(16, 8.9, 38.2, "VBUS", s=1)
 # Centre positive barrel, bottom. Third terminal is the unused switched contact.
 place(
@@ -350,7 +391,7 @@ place(
 )
 two("F1", "2A PTC", 18198343, 10.6, 25.2, "RAW", "FUSED", "1812", 180)
 two("D7", "SS54B", 32513, 4.3, 24.95, M, "FUSED", "SMB", 90)
-two("D8", "SMBJ15A", 113988, 2.6, 15.3, M, G, "SMB", 270)
+two("D8", "SMBJ15A", 113988, 2.6, 17.0, M, G, "SMB", 270)
 # 3.3 V buck. EN has an internal pull-up. Feedback 1.5k over 330R.
 place(
     "U5",
@@ -382,3 +423,7 @@ for x, a in [(38.4, 0), (15.6, pi / 2)]:
     for j in range(9):
         slot.append((x + cos(a + j * pi / 16), 5.6 + sin(a + j * pi / 16)))
 outline[10:10] = slot + [(14.6, 0)]
+
+
+# VIPPO. Require epoxy filled and copper capped holes at the factory.
+thermal_vias = [(49 + dx, 15 + dy) for dx in (-1.5, 0, 1.5) for dy in (-0.65, 0.65)]

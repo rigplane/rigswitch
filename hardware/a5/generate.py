@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.0") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.1") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -78,10 +78,11 @@ def fp(a):
     )
     w, h = [i / 2 for i in a.size]
     if ref == "U2":
-        h1 = 15.6
+        h1 = 15.8
+        h = 9.7
     else:
         h1 = h
-    for l, d in [("Fab", 0), ("CrtYd", 0.06)]:
+    for l, d in [("Fab", 0), ("CrtYd", 0.25 if ref == "U2" else 0.06)]:
         st += f"(fp_rect (start {xy(-w - d, -h1 - d)}) (end {xy(w + d, h + d)}) (stroke (width 0.05) (type solid)) (fill none) {layers(l)})"
     for p in a.pads:
         hole = bool(p.dr)
@@ -162,8 +163,8 @@ def pcb():
         else:
             t, u = [int(i) / 10 for i in r[2:4]]
             st += f'(segment (start {at(x, y)}) (end {at(t, u)}) (width {r[4]}) (layer "{plane[int(l)]}.Cu") (net {nid}))\n'
-    # Thermal vias just outside the exposed pad, never in its paste windows.
-    for x, y in [(52.55, 14.1)]:
+    # VIPPO required. Drill centres between paste columns, lands overlap paste.
+    for x, y in thermal_vias:
         st += f'(via (at {at(x, y)}) (size .55) (drill .25) (layers "F.Cu" "B.Cu") (net {nets.index(G) + 1}))\n'
     for n, l in [("GND", "In1"), ("3V3", "In2"), ("GND", "F"), ("GND", "B")]:
         st += f'(zone (net {nets.index(n) + 1}) (net_name "{n}") (layer "{l}.Cu") (hatch edge .5) (connect_pads yes (clearance .21)) (min_thickness .16) (fill yes (thermal_gap .25) (thermal_bridge_width .25)) (polygon (pts {poly})))\n'
@@ -180,11 +181,10 @@ def pcb():
         )
 
     for x, y, t, h, b in [
-        (27, 3.5, "ANTENNA", 1, 0),
-        (33, 56.5, "RIGSWITCH   /   A5.0", 1.15, 0),
+        (33, 56.5, "RIGSWITCH   /   A5.1", 1.15, 0),
         (49, 28, "RIGPLANE", 1.1, 1),
-        (48, 7.8, "B1   B2   A1   A2", 0.8, 1),
-        (47, 55, "RX   G   EN   G", 0.8, 1),
+        (48, 7.8, "A2   A1   B2   B1", 0.8, 1),
+        (47, 54.9, "RX  G  EN", 0.8, 0),
         (19, 16, "12V DC   + TIP", 0.8, 1),
         (18, 42, "USB DATA", 0.8, 1),
     ]:
@@ -202,10 +202,26 @@ def pcb():
         (14, 43.8, 1),
         (41.05, 50.35, 0),
         (46, 50.35, 0),
-        (35.5, 10.6, 1),
         (12.7, 22, 1),
     ]:
         st += f'(gr_circle (center {at(x, y)}) (end {at(x + 0.18, y)}) (stroke (width .12) (type solid)) (fill yes) (layer "{plane[b]}.SilkS"))'
+    for i, x in enumerate([8, 20, 32, 44, 56, 56]):
+        st += silk(x - 2.2, 38.5 if i < 5 else 55.5, "K")
+    for x, y, t, b in [
+        (42.5, 16.25, "+", 1),
+        (4.3, 28.98, "K", 0),
+        (2.6, 13.05, "K", 0),
+        (43, 57.1, "K", 0),
+        (51, 57.1, "K", 0),
+        (47, 62, "J4", 0),
+        (48, 1.45, "J3", 0),
+        (49, 24.8, "U3", 0),
+        (44, 27.8, "U1", 1),
+        (31, 27.4, "U2", 0),
+        (21, 19.6, "J1  +", 1),
+        (15, 47.7, "J2", 1),
+    ]:
+        st += silk(x, y, t, 0.8, b)
     save(".kicad_pcb", st + ")")
     save(
         ".kicad_pro",
@@ -386,7 +402,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.0      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.1      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,
@@ -413,13 +429,13 @@ def schematic():
         0,
         0,
         "01    Supply and input protection",
-        ["J1 F1 D7 D8 C17 C18", "U5 C19 L1 C20 C21", "R27 R28"],
+        ["J1 F1 D7 D8 C17 C18", "U5 C19 L1 C20 C21", "R27 R28 C22 C23"],
     )
     block(
         1,
         0,
         "02    ESP32-C6   /   boot and radio",
-        ["U2 C2 C3", "R1 C4 R2 R3 R4", "R5 R6 R7 R8"],
+        ["U2 C2 C3", "R1 C4 R2 R3 R4", "R5 R6 R7 R8 R29"],
     )
     block(
         2,
@@ -438,7 +454,7 @@ def schematic():
         2,
         1,
         "06    Motion inhibit   /   open inhibits",
-        ["J4 R14 R15", "U7 C13", "U8 C14"],
+        ["J4 D9 D10 R30 R31", "U9 C24 C26 R14 U7 C13", "U10 C25 C27 R15 U8 C14"],
     )
     for i in range(3):
         a, b = 2 * i + 1, 2 * i + 2
@@ -458,7 +474,7 @@ def schematic():
     note(
         16,
         354,
-        "J4 accepts isolated dry contacts only. Never connect a transmitter keying voltage. No switching during RF transmission.",
+        "J4 pins 1 / 2 / 3 = RX / GND / ALLOW. Dry contacts only. Never connect a transmitter keying voltage. No switching during RF transmission.",
         1.65,
     )
     note(

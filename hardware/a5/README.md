@@ -1,6 +1,8 @@
-# RigSwitch A5.0 controller
+# RigSwitch A5.1 controller
 
 **Engineering sample · 16 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected and J4 open during bring-up.
+
+**A5.1 changes the permission connector and monitor GPIOs.** Use the [motor drawings, cable map and current calculations](MOTORS.md) for J3. The 37 BOM lines cover 89 board placements. A motor, mating plugs, crimp contacts and cable are separate purchases.
 
 Open [RigSwitch.kicad_pro](RigSwitch.kicad_pro) in KiCad 10. The schematic and board include project-local component definitions. They are board-specific, including pad numbering on the combined USB contacts. Use the supplied libraries when editing. The layout has no vendor STEP models.
 
@@ -15,7 +17,7 @@ All coordinates below use the top view, millimetres from the upper left, with Y 
 | Mounts | Ø3.5 NPTH, (8.5, 9.3), (8.5, 54.3), (62, 4.4), (62, 59.2) |
 | SW1–SW5 | x = 8, 20, 32, 44, 56 and y = 32.8. Unused positions are a firmware and overlay choice |
 | SW6 | CAL at (56, 49.8) |
-| D1–D6 | 5.7 mm below each key. Provide six light windows or light pipes in the **next lid**. Existing A5 lacks these windows. Confirm 7 mm actuator travel and finger access |
+| D1–D6 | 5.7 mm below each key. Provide six light windows or light pipes in the **next lid**. Existing A5 lacks these windows. Confirm 7 mm overall switch height, actual actuator travel and finger access |
 | U1 | Bottom, centred on shaft. Underside Z 44.8, magnet top Z 42.03, nominal gap about 1.02 mm with a 1.75 mm body. Check the actual diametrically magnetized 3.98 × 1.98 mm magnet, runout and field over full travel |
 | J1, J2 | Bottom, nominal nose x = −1, y = 19.8 and 44.85. USB shifted 0.05 mm from gauge centre. Test real plugs against recess depth |
 | U2 | Rear antenna over 24.8 × 6.6 mm edge cutout. Preserve the copper keepout. Nearby metal and side clearances fall short of the full 15 mm isolation target. Check antenna performance assembled |
@@ -25,11 +27,12 @@ The fit check used simplified envelopes for the A5 lid, posts, base and parts. I
 
 ## Electrical interface
 
-* **J1** is a centre-positive PJ-102A. Use a regulated 12 V source for first power. The intended station range is 12–13.8 V. F1 is a 2 A hold PTC. D7 blocks reverse input. D8 clamps transients on VM. Check the 25 V bulk capacitor, TVS margin and motor regeneration at the connector. This is not an automotive load-dump design.
+* **J1** is a centre-positive PJ-102A. Use a regulated 12 V source for first power. The intended station range is 12–13.8 V. F1 is a 2 A hold PTC. D7 blocks reverse input. D8 clamps transients on VM. Check the 35 V bulk capacitor, TVS margin and motor regeneration at the connector. This is not an automotive load-dump design.
 * **U5** TPS54302, internal EN pull-up, nominal 0.596 × (1 + 1500 / 330) = 3.305 V. Confirm startup and transient response under radio load. Verify input capacitor DC bias and switching loop on the first sample.
 * **J2** self-powered USB-C service data, 5.1k Rd on each CC. VBUS only goes to the ESD circuit and C16. Apply DC to program. The board lacks VBUS sensing. Check attach and detach behavior, powered-off leakage and USB D+/D− impedance and skew before release. The pair is not impedance-qualified. TP1…TP7 are GND, RESET, BOOT, 3V3, TMC_RX, SCL and SDA. For recovery ground BOOT while pulsing RESET low, then release BOOT.
 * **J3** pins 1–4 are B1, B2, A1, A2. Each pair is one winding. Never change motor wiring while energized. U3 uses external 0.1 Ω shunts and a nominal 0.83 V analog reference. With the 0.325 V sense range and full current scale the estimate is about 0.64 A RMS per phase. Check VREF, actual current, shunt return paths, EP solder coverage and temperature. Start with reduced UART current and an unloaded shaft.
-* **J4** pins 1–4 are RX_OK_N, GND, ALLOW_N, GND. Use only isolated dry contacts. A normally open RX contact closes in receive. A separate local enable link closes pins 3 and 4. U7/U8 implement ENN = RUN_N OR RX_OK_N OR ALLOW_N. Each input has a pull-up. GPIO16 monitors RX through 1k due to UART boot output. Verify pin states during power ramps, flashing and resets. The two inputs only inhibit the drive. The radio still needs an independent TX inhibit when moving or when the position is unknown. Never switch under RF.
+* **J4** is now a three-position header. Pad 1 RX_EXT closes to pad 2 GND in receive. Pad 3 EN_EXT needs a separate local contact to pad 2. Fit isolated, normally open dry contacts only. D9/D10, 1 kΩ series resistors, 10 kΩ pull-ups, 1 nF filters and U9/U10 Schmitt buffers condition the signals. At 3.3 V the nominal closed level is 0.30 V. Open and close time constants are 10 and 0.91 µs. Allow additional time for contact bounce, driver disable and mechanical settling. Do not drive these inputs with keying voltage.
+* **Permission logic** U7/U8 implement ENN = RUN_N OR RX_OK_N OR ALLOW_N. Only both closed contacts and RUN_N low may enable motion. R4 and R13 pull up RUN_N and ENN. R7/R29 limit monitor contention to about 0.70 mA at 3.3 V. Use plain GPIO inputs. Verify all eight combinations, resets, power ramps, brownouts, a disconnected harness and inadvertent monitor output mode with no motor. Check ENN with a scope. This circuit cannot prevent the transmitter from keying. Provide independent TX inhibition throughout movement and while position is unknown. Never switch under RF.
 * **Panel** PCF8575 at 0x20. P00–P05 read active-low keys 1–5 and CAL. P10–P15 sink the corresponding red LEDs. Write ones to key and unused bits and start at 0xffff. AS5600 at 0x36, DIR low, PGO open, no OTP programming. Check MD, ML and MH before accepting position. A board reading the shaft angle does not prove RF contact continuity.
 
 | ESP32-C6-WROOM-1-N4 GPIO | Use |
@@ -37,11 +40,24 @@ The fit check used simplified envelopes for the A5 lid, posts, base and parts. I
 | 0, 1, 2 | RUN_N, STEP, DIR |
 | 8, 9 | Strap high and BOOT |
 | 12, 13 | USB D−, D+ |
-| 16, 17 | RX_MON, ALLOW_N |
+| 3, 17 | RX_MON, EN_MON through separate 4.7 kΩ resistors. GPIO16 (TXD0) disconnected |
 | 18, 20, 21 | TX through 1k, RX on PDN_UART, DIAG |
 | 22, 23 | SDA, SCL |
 
 A5 firmware must replace SPI with addressed TMC2226 single-wire UART (MS1/2 low, address 0), check CRC and IFCNT, configure current scaling and microsteps explicitly, and refuse motion without driver feedback. Implement debounce, the position map for each adapter, calibration confirmation and travel limits. Preserve disabled-by-default motion. Do not flash the prototype driver configuration.
+
+## Power and fabrication changes
+
+C7 is 22 nF / 50 V across CPO–CPI. C8 remains 100 nF from VCP to VM. C12 is 100 µF / 35 V with pad 1 positive. C22 and C23 add 10 µF / 50 V nominal by the bridge. Verify effective capacitance under bias. A 1.05 mm B.Cu supply trunk uses paired vias with short narrower local connections. Check VM transients at both VS pins and sense return error under load.
+
+U3 uses six 0.25 mm ground drills in the exposed pad with eight stencil apertures. **Specify epoxy-filled, planarized and copper-capped via-in-pad (VIPPO), four layers and ENIG.** Obtain explicit factory confirmation. Tenting alone cannot substitute for a filled and capped pad. Check stencil coverage, solder voiding and temperature on a sample. If this process is unavailable, redesign the thermal path before release.
+
+### Post-review drawing checks
+
+- [Megastar XH drawing](https://datasheet.lcsc.com/datasheet/pdf/b6485336b632e2154edb645863f2dabe.pdf?productCode=C7429634) covers both parts. Despite the 2.54 in the name the specified pitch is 2.50 mm. Pin spans are 7.50 and 5.00 mm. Board drill 1.00 mm is at the top of the recommended 0.90 +0.10/−0.00 mm range. Check finished-hole tolerance with the fab and physically test the keyed plugs.
+- [C12 RVE drawing](https://datasheet.lcsc.com/datasheet/pdf/2a2e14abd3666289f90d1a942d658f0c.pdf?productCode=C2836437), pp. 2, 5–6. Body Ø6.3 × 7.7 mm, base 6.6 mm, terminal span 7.2 mm, inner gap 2.1 mm. Board pads span 8.2 mm with 1.4 mm inner gap. The nominal leads fit. Confirm paste and bottom polarity with the assembler.
+- R7 and R29 are at the buffers. Routed RX_OK_N and ALLOW_N spans total 3.86 and 9.06 mm respectively, excluding via barrels. A ground short can still imitate a valid contact. An open pull-up leaves an undefined input. These are functional inhibits only.
+- A separate lid study uses Ø2.4 mm light apertures at D1–D6. Check visibility, key access, harness clearance and strain relief before freezing the enclosure.
 
 ## Sourcing and release checks
 

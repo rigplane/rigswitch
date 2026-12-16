@@ -34,7 +34,11 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
             "J1": "PJ-102A",
             "J2": "TYPE-C-31-M-12",
             "J3": "XH-4",
-            "J4": "XH-4",
+            "J4": "XH-3",
+            "U9": "SC70-5",
+            "U10": "SC70-5",
+            "D9": "SOD-523",
+            "D10": "SOD-523",
             "L1": "0530",
             "F1": "1812",
             "C12": "D6.3",
@@ -43,6 +47,8 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
             "R9": "1206",
             "R10": "1206",
             "C17": "0805",
+            "C22": "0805",
+            "C23": "0805",
             "C20": "0805",
             "C21": "0805",
         }.get(a.ref, "6x6-SMD" if a.ref.startswith("SW") else "0603")
@@ -63,3 +69,19 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
                     ]
                 )
 print(len(buy), "lines,", sum(map(len, buy.values())), "placements")
+
+with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
+    bom_rows = list(csv.DictReader(f))
+    refs = [name for row in bom_rows for name in row["Designator"].split(",")]
+    placed = [row["Designator"] for row in csv.DictReader(g)]
+    assert (
+        sorted(refs)
+        == sorted(placed)
+        == sorted(a.ref for a in parts.values() if a.code)
+    )
+    assert sorted(row["Designator"] for row in csv.DictReader(h)) == ["J1", "J3", "J4"]
+    for row in bom_rows:
+        for name in row["Designator"].split(","):
+            assert row["LCSC Part #"] == "C" + str(parts[name].code)
+            if name in ("C17", "C22", "C23"):
+                assert row["Footprint"] == "0805"
