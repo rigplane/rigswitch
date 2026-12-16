@@ -56,7 +56,17 @@ assert {a.ref for a in parts.values() for p in a.pads if p.net == "VBUS"} == {
     "J2",
     "C16",
 }
-assert 3.25 < 0.596 * (1 + 1500 / 330) < 3.35
+assert (parts["U4"].val, parts["U4"].code) == ("TCA9555PWR", 465732)
+assert [pin("U4", i) for i in (1, 2, 3, 12, 21, 22, 23, 24)] == [
+    "", G, G, G, G, "SCL", "SDA", V
+]
+assert all(not pin("U4", i) for i in (10, 11, 19, 20))
+assert pin("U5", 4) == pin("R27", 1) == pin("R28", 1) == "FB"
+assert pin("R27", 2) == V and pin("R28", 2) == G
+ohms = {("10k", 25804): 10000, ("2k2", 4190): 2200}
+upper, lower = (ohms[(parts[r].val, parts[r].code)] for r in ("R27", "R28"))
+assert upper * 330 == lower * 1500
+assert 3.25 < 0.596 * (1 + upper / lower) < 3.35
 for i in range(1, 7):
     assert pin("U4", i + 3) == pin(f"SW{i}", 1) == pin(f"SW{i}", 2) == f"K{i}"
     assert pin("U4", i + 12) == pin(f"D{i}", 2) == f"L{i}"
@@ -87,6 +97,8 @@ assert parts["C8"].val == "100n"
 assert pin("U3", 29) == G and len(set(thermal_vias)) == 6
 assert all(abs(x - 49) <= 1.5 and abs(y - 15) < 0.66 for x, y in thermal_vias)
 routes = [l.split() for l in Path("copper.txt").read_text().splitlines()]
+assert (VIA_DIAMETER, VIA_DRILL) == (0.60, 0.30)
+assert sum(row[1] == "v" for row in routes) + len(thermal_vias) == 221
 for phase in ["A1", "A2", "B1", "B2"]:
     assert min(float(r[-1]) for r in routes if r[0] == phase and r[1] != "v") >= 0.30
 assert sum(1 for r in routes if r[:2] == [M, "1"] and float(r[-1]) >= 1.05) >= 6
@@ -120,11 +132,11 @@ for n, layer, *row in routes:
                             max(abs(x - p.x) - p.w / 2, 0),
                             max(abs(y - p.y) - p.h / 2, 0),
                         )
-                        >= 0.125
+                        >= VIA_DRILL / 2
                     ), (a.ref, x, y)
     if n != G and layer in ("1", "v"):
         u, v = (x, y) if layer == "v" else [int(i) / 10 for i in row[2:4]]
-        radius = 0.275 if layer == "v" else float(row[-1]) / 2
+        radius = VIA_DIAMETER / 2 if layer == "v" else float(row[-1]) / 2
         # Sample at most 0.05 mm apart, leaving one interval as margin.
         steps = max(1, int(hypot(u - x, v - y) * 20) + 1)
         for i in range(steps + 1):
@@ -158,4 +170,4 @@ for ref, width, height, pitch in [
 for ref, count in [("J1", 3), ("J2", 4)]:
     slots = [p.dr for p in parts[ref].pads if p.dr and p.dr[0] != p.dr[1]]
     assert len(slots) == count and all(max(s) >= 2 * min(s) for s in slots)
-print("A5.2 geometry, nets, motor, permission and panel checks passed")
+print("A5.3 geometry, nets, motor, permission and panel checks passed")

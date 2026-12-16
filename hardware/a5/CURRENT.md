@@ -1,3 +1,3 @@
-# A5.2 status
+# A5.3 status
 
-Experimental review, 2026-12-16. Open RigSwitch.kicad_pro in KiCad 10. Review [the interface and checks](README.md) before changing the layout. The JLCPCB preview led to a revised [CPL](CPL.csv). See [assembly checks](DFM.md#jlc-placement-review). Manufacturing hold. No prototype ordered or powered.
+Engineering review, 2026-12-16. Open RigSwitch.kicad_pro in KiCad 10. Read [the interface](README.md), [placement checks](DFM.md#jlc-placement-review) and [open risks](REVIEW.md). The [ESPHome panel test](bench/README.md) builds for A5.3 only. Manufacturing hold. No board ordered, flashed or powered.

@@ -3,7 +3,7 @@ C499458,U1,AS5600-ASOT,SOIC8,https://datasheet.lcsc.com/datasheet/pdf/0163ccf740
 C14663,"C1,C2,C5,C6,C8,C10,C11,C24,C25,C13,C14,C15,C16,C18,C19",CC0603KRX7R9BB104,0603,https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663
 C6034714,U2,ESP32-C6-WROOM-1-N4,WROOM-1,https://datasheet.lcsc.com/datasheet/pdf/914ba3f9643762e2fb21b3ff300ff859.pdf?productCode=C6034714
 C96446,C3,CL10A106MA8NRNC,0603,https://datasheet.lcsc.com/datasheet/pdf/24d8eb2e4bec5cc4dad0f294a4a8fd8e.pdf?productCode=C96446
-C25804,"R1,R2,R3,R4,R11,R14,R15",0603WAF1002T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804
+C25804,"R1,R2,R3,R4,R11,R14,R15,R27",0603WAF1002T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804
 C1592,C4,CL10A105KO8NNNC,0603,https://datasheet.lcsc.com/datasheet/pdf/38efca1d3b6dfb0dc8842eab70f4a316.pdf?productCode=C1592
 C23162,"R5,R6,R7,R29,R13",0603WAF4701T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23162
 C21190,"R8,R30,R31,R21,R22,R23,R24,R25,R26",0603WAF1001T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C21190
@@ -20,7 +20,7 @@ C10425,"U9,U10",SN74LVC1G17DCKR,SC70-5,https://www.ti.com/cn/lit/ds/symlink/sn74
 C100040,"C26,C27",CC0603KRX7R9BB102,0603,https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C100040
 C82044,"D9,D10",ESD5Z5.0T1G,SOD-523,https://datasheet.lcsc.com/datasheet/pdf/7836f8a2840843608627e5f99ee5ea93.pdf?productCode=C82044
 C7840,"U7,U8",SN74LVC1G32DCKR,SC70-5,https://datasheet.lcsc.com/datasheet/pdf/a3cb29636bae4068a20f72fd34a06e95.pdf?productCode=C7840
-C2652277,U4,PCF8575PWR,TSSOP24,https://datasheet.lcsc.com/datasheet/pdf/259172922a1d6dcb6440384b0f94b12a.pdf?productCode=C2652277
+C465732,U4,TCA9555PWR,TSSOP24,https://www.ti.com/lit/ds/symlink/tca9555.pdf
 C2837533,"SW1,SW2,SW3,SW4,SW5,SW6",KH-6X6X7H-STM,6x6-SMD,https://datasheet.lcsc.com/datasheet/pdf/60a682940c187140695c820329869ba1.pdf?productCode=C2837533
 C2286,"D1,D2,D3,D4,D5,D6",KT-0603R,0603,https://datasheet.lcsc.com/datasheet/pdf/011ec3e8cb1e825f6961d29bc4db4c7a.pdf?productCode=C2286
 C165948,J2,TYPE-C-31-M-12,TYPE-C-31-M-12,https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948
@@ -34,5 +34,4 @@ C113988,D8,SMBJ15A,SMB,https://datasheet.lcsc.com/datasheet/pdf/2fdb55289569ebfc
 C311983,U5,TPS54302DDCR,SOT23-6,https://datasheet.lcsc.com/datasheet/pdf/dd7a4984f2d3ca9a2264b937537aa471.pdf?productCode=C311983
 C181721,L1,SMMS0530-100M,0530,https://datasheet.lcsc.com/datasheet/pdf/d0d5acb256e849938d6708ba4d0d5b6c.pdf?productCode=C181721
 C45783,"C20,C21",CL21A226MAQNNNE,0805,https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C45783
-C22843,R27,0603WAF1501T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C22843
-C23138,R28,0603WAF3300T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23138
+C4190,R28,0603WAF2201T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C4190

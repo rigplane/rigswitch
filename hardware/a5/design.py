@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.2. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.3. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 outline = json.loads(Path("outline.json").read_text())
+VIA_DIAMETER, VIA_DRILL = 0.60, 0.30
 parts = {}
 G, V, M = "GND", "3V3", "VM"
 
@@ -84,8 +85,7 @@ def r(n, val, x, y, a, b=G, rot=0, s=0):
         "4k7": 23162,
         "5k1": 23186,
         "22R": 23345,
-        "330R": 23138,
-        "1k5": 22843,
+        "2k2": 4190,
         "0R10": 2903496,
     }[val]
     two(
@@ -286,11 +286,11 @@ for i, x, n in [
     )
     c(i + 6, x, 48.6, rot=180)
 
-# Front panel. PCF outputs default high, write 1 to every key input.
+# Front panel. TCA9555 resets to inputs. Preload LED latches before enabling outputs.
 place(
     "U4",
-    "PCF8575PWR",
-    2652277,
+    "TCA9555PWR",
+    465732,
     32,
     40,
     1,
@@ -407,7 +407,7 @@ place(
 two("F1", "2A PTC", 18198343, 10.6, 25.2, "RAW", "FUSED", "1812", 180)
 two("D7", "SS54B", 32513, 4.3, 24.95, M, "FUSED", "SMB", 90)
 two("D8", "SMBJ15A", 113988, 3.0, 17.0, M, G, "SMB", 270)
-# 3.3 V buck. EN has an internal pull-up. Feedback 1.5k over 330R.
+# 3.3 V buck. EN has an internal pull-up. Feedback 10k over 2k2.
 place(
     "U5",
     "TPS54302",
@@ -426,8 +426,8 @@ c(19, 27, 47.5, "SW", "BST")
 two("L1", "10uH", 181721, 20.4, 44.7, "SW", V, "L", 180)
 c(20, 15, 45, val="22u", rot=270)
 c(21, 12.6, 45, val="22u", rot=270)
-r(27, "1k5", 28.5, 53, "FB", V)
-r(28, "330R", 30.8, 50.8, "FB")
+r(27, "10k", 28.5, 53, "FB", V)
+r(28, "2k2", 30.8, 50.8, "FB")
 
 # Remove laminate under the antenna. Preserve the post notches of the A5 gauge.
 from math import pi, cos, sin

@@ -11,7 +11,7 @@ from collections import defaultdict
 jlc_offsets = {
     499458: -90,   # AS5600
     705366: -90,   # TMC2226
-    2652277: -90,  # PCF8575
+    465732: -90,  # TCA9555
     311983: -90,   # TPS54302
     7519: -90,     # USBLC6
     7840: 180,     # OR gate
@@ -115,3 +115,13 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
             assert row["LCSC Part #"] == "C" + str(parts[name].code)
             if name in ("C17", "C22", "C23"):
                 assert row["Footprint"] == "0805"
+
+with open("drawings.csv") as f:
+    index = list(csv.DictReader(f))
+    assert len(index) == len(buy) == 36 and len(positions) == 89
+    assert {r["LCSC"] for r in index} == set(buy)
+    for row in index:
+        key = row["LCSC"]
+        assert row["MPN"] == spec[key]["MPN"], key
+        assert sorted(row["Designators"].split(",")) == sorted(a.ref for a in buy[key]), key
+    assert sum(row["Layer"] == "Bottom" for row in positions) == 23

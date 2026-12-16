@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.2") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.3") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -159,13 +159,13 @@ def pcb():
         x, y = [int(i) / 10 for i in r[:2]]
         nid = nets.index(n) + 1
         if l == "v":
-            st += f'(via (at {at(x, y)}) (size .55) (drill .25) (layers "F.Cu" "B.Cu") (net {nid}))\n'
+            st += f'(via (at {at(x, y)}) (size {VIA_DIAMETER}) (drill {VIA_DRILL}) (layers "F.Cu" "B.Cu") (net {nid}))\n'
         else:
             t, u = [int(i) / 10 for i in r[2:4]]
             st += f'(segment (start {at(x, y)}) (end {at(t, u)}) (width {r[4]}) (layer "{plane[int(l)]}.Cu") (net {nid}))\n'
     # VIPPO required. Drill centres between paste columns, lands overlap paste.
     for x, y in thermal_vias:
-        st += f'(via (at {at(x, y)}) (size .55) (drill .25) (layers "F.Cu" "B.Cu") (net {nets.index(G) + 1}))\n'
+        st += f'(via (at {at(x, y)}) (size {VIA_DIAMETER}) (drill {VIA_DRILL}) (layers "F.Cu" "B.Cu") (net {nets.index(G) + 1}))\n'
     for n, l in [("GND", "In1"), ("3V3", "In2"), ("GND", "F"), ("GND", "B")]:
         st += f'(zone (net {nets.index(n) + 1}) (net_name "{n}") (layer "{l}.Cu") (hatch edge .5) (connect_pads yes (clearance .21)) (min_thickness .16) (fill yes (thermal_gap .25) (thermal_bridge_width .25)) (polygon (pts {poly})))\n'
     keep = " ".join(
@@ -204,8 +204,8 @@ def pcb():
             ]
         )
     st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
-    st += silk(26, 31.8, "RIGSWITCH  A5.2", 1, 1)
-    st += silk(27.8, 57, "RIGSWITCH   /   A5.2", 1.32)
+    st += silk(26, 31.8, "RIGSWITCH  A5.3", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.3", 1.32)
     st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
     st += silk(47, 54.9, "RX  G  EN")
     st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
@@ -249,8 +249,8 @@ def pcb():
                         "rules": {
                             "min_clearance": 0.15,
                             "min_track_width": 0.15,
-                            "min_via_diameter": 0.55,
-                            "min_through_hole_diameter": 0.25,
+                            "min_via_diameter": VIA_DIAMETER,
+                            "min_through_hole_diameter": VIA_DRILL,
                             "min_via_annular_width": 0.15,
                             "min_copper_edge_clearance": 0.3,
                             "min_hole_clearance": 0.2,
@@ -268,8 +268,8 @@ def pcb():
                             name="Default",
                             clearance=0.15,
                             track_width=0.18,
-                            via_diameter=0.55,
-                            via_drill=0.25,
+                            via_diameter=VIA_DIAMETER,
+                            via_drill=VIA_DRILL,
                         )
                     ],
                     "meta": {"version": 3},
@@ -422,11 +422,11 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.2      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.3      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,
-        "12–13.8 V DC     •     3.3 V logic     •     AS5600   0x36     •     PCF8575   0x20     •     Engineering review only",
+        "12–13.8 V DC     •     3.3 V logic     •     AS5600   0x36     •     TCA9555   0x20     •     Engineering review only",
         1.7,
     )
 
@@ -488,7 +488,7 @@ def schematic():
     note(
         16,
         344,
-        "Firmware must release all PCF inputs high. LEDs sink current. Motor requires RUN_N, RX_OK_N and ALLOW_N all low.",
+        "TCA9555 at 0x20. Set 03=FF before 07=C0. Keys active low. Motor requires RUN_N, RX_OK_N and ALLOW_N all low.",
         1.65,
     )
     note(
