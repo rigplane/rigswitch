@@ -1,0 +1,5 @@
+(footprint "R28" (version 20240108) (generator "pcbnew") (layer "F.Cu")
+(property "Reference" "R28" (at 0 -1.475) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.104))))
+(property "Value" "330R" (at 0 1.475) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.104))))(property "LCSC" "C23138" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.9 0.9) (thickness 0.144))))(property "Datasheet" "https://jlcpcb.com/partdetail/C23138" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.9 0.9) (thickness 0.144))))(attr smd)(fp_rect (start -1.25 -0.475) (end 1.25 0.475) (stroke (width 0.05) (type solid)) (fill none) (layer "F.Fab"))(fp_rect (start -1.31 -0.535) (end 1.31 0.535) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+(pad "1" smd rect (at -0.8 0) (size 0.9 0.95)  (layers "F.Cu" "F.Mask" "F.Paste") )
+(pad "2" smd rect (at 0.8 0) (size 0.9 0.95)  (layers "F.Cu" "F.Mask" "F.Paste") ))
