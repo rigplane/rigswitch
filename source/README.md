@@ -54,4 +54,4 @@ python3 verify_fit.py
 python3 plates.py
 ```
 
-For the optional [Letter template](../docs/Controller09.pdf), set `RIGSWITCH_FONT` to the path of a Cyrillic TrueType font and run `python3 template.py`. See [assembly and assumptions](../docs/controller.md).
+For the optional [Letter template](../docs/Controller09.pdf), set `RIGSWITCH_FONT` to the path of a Cyrillic TrueType font and run `python3 template.py`. For the [encoder assembly sheets](../docs/EncoderAssembly09.pdf), also set `RIGSWITCH_BOLD` to a bold Cyrillic TrueType font and run `python3 encoder_guide.py`. Find the generated PDF in `Print/`. See [assembly and assumptions](../docs/controller.md).
