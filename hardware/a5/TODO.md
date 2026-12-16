@@ -1,6 +1,8 @@
 # A5.2 release gates
 
 - [x] Revise key patterns and component labels, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
+- [x] Match all 37 BOM groups and reimport the corrected placement file for both faces.
+- [ ] Confirm J1 barrel opening faces out, verify J3/J4 keying, test USB and DC plug fit and confirm component orientations on final manufacturing drawings.
 - [ ] Compare every package and polarity with supplier drawings and JLC preview. Audit the RF cutout, USB pair and thermal paths.
 - [ ] Validate the harness, actuator height, indicator windows and mechanical gauge.
 - [ ] Implement the disabled-by-default UART and key panel firmware target.

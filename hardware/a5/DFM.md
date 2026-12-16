@@ -37,6 +37,26 @@ These are geometric estimates excluding rails, extra connector clearance, toolin
 - Gerber geometry estimate, front/back respectively. Minimum mask web 0.270/0.175. Ink to mask opening 0.1517/0.2339. The front margin over 0.15 is small. Confirm factory clipping. All 89 fitted designators appear on their mounting side. J3 and J4 repeat on top. The bottom bears the RigPlane mark and KiCad's community OSHW symbol. No certification is claimed.
 - Before release inspect every rotation, first pin, polarity, connector and underside flip in JLCPCB. Confirm actual parts, lead times and manual assembly. Finish USB signal integrity, RF, thermal and mechanical qualification. See [release gates](TODO.md).
 
+## JLC placement review
+
+On 2026-12-16 the Standard two-sided preview detected 63.6 × 66 mm and four layers. For the five-board trial it added process rails to 73.6 × 76 mm. All 37 uploaded BOM lines matched the selected MPNs, with 89 placements per board. The preview does not reserve stock or constitute assembly sign-off.
+
+**Supersedes the CPL from 38c5afb.** Gerbers, BOM and board layout unchanged. Generate the JLC file with [assembly.py](assembly.py) and review both sides on each import. Angles are the numbers in the CSV, including bottom-side components.
+
+| References | Corrected CPL | Visual check |
+|---|---|---|
+| U1, U4, U5, U6 | 270° | Lead rows follow pads, pin 1 at upper left as viewed from mounting side |
+| U3 | 0° | HTSSOP rows horizontal, first pin lower left |
+| U7–U10 | 180° | Pin 1 upper left and three leads on the left |
+| D1–D6 | 0° | Cathode at left, toward K |
+| C12 | 0° | Positive pad at left when looking from below |
+| J2 | 90° | Opening faces the board edge, terminals face inward |
+| U2 | X 27.000, Y 47.350, 0° | Pin-row datum. The earlier body-centre correction double-counted the antenna offset in the preview |
+
+The second upload showed the corrected alignments. **J1 (PJ-102A) showed a marker only.** For bottom manual assembly the opening must face out toward the same edge as J2. Check tip, sleeve and switched terminal against all three slots. Verify the harness keys and plug clearance on J3/J4 before release. The visual preview cannot establish paste coverage, actual pin tolerances or enclosure fit.
+
+Reviewed CPL SHA-256 `a431caf56acbaa54db2cfd8d8707b75f3e56e00e4c1f2ff206472576bb5ab530`.
+
 ## USB identity
 
 The [ESP32-C6 USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32c6/api-guides/usb-serial-jtag-console.html) is fixed-function. Its [VID:PID](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_device_const_COM.html) is 303A:1001, shared with other devices. Use serial number and a RigSwitch application handshake to identify the product. No custom USB PID is needed for A5.2. Reconsider if a later revision uses programmable USB.

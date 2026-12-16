@@ -5,6 +5,22 @@ from design import *
 import csv
 from collections import defaultdict
 
+# JLCPCB library zero angles, checked visually on both faces on 2026-12-16.
+# Corrections are relative to the design rotations and tied to these exact parts.
+# A changed LCSC part, orientation or mounting side requires another preview.
+jlc_offsets = {
+    499458: -90,   # AS5600
+    705366: -90,   # TMC2226
+    2652277: -90,  # PCF8575
+    311983: -90,   # TPS54302
+    7519: -90,     # USBLC6
+    7840: 180,     # OR gate
+    10425: 180,    # Schmitt trigger
+    2286: -90,     # red LED
+    165948: 180,   # USB-C receptacle
+    2836437: 180,  # polarized bulk capacitor
+}
+
 buy = defaultdict(list)
 for a in parts.values():
     if a.code:
@@ -54,10 +70,11 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
         }.get(a.ref, "6x6-SMD" if a.ref.startswith("SW") else "0603")
         bom.writerow([data["MPN"], ",".join(t.ref for t in group), package, key])
         for t in group:
-            # Centre of the WROOM body, distinct from the pin-row origin.
-            cy = t.y - 3.05 if t.ref == "U2" else t.y
+            # JLC locates C6034714 by the pin-row datum. Its preview already
+            # offsets the WROOM body toward the antenna by about 3.05 mm.
             side = "Bottom" if t.side else "Top"
-            pos.writerow([t.ref, f"{t.x:.3f}mm", f"{63.6 - cy:.3f}mm", side, t.rot])
+            angle = (t.rot + jlc_offsets.get(t.code, 0)) % 360
+            pos.writerow([t.ref, f"{t.x:.3f}mm", f"{63.6 - t.y:.3f}mm", side, angle])
             if data["Mode"] == "manualWeld":
                 manual.writerow(
                     [
@@ -73,7 +90,20 @@ print(len(buy), "lines,", sum(map(len, buy.values())), "placements")
 with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
     bom_rows = list(csv.DictReader(f))
     refs = [name for row in bom_rows for name in row["Designator"].split(",")]
-    placed = [row["Designator"] for row in csv.DictReader(g)]
+    positions = list(csv.DictReader(g))
+    placed = [row["Designator"] for row in positions]
+    expected = {
+        "U1": 270, "U2": 0, "U3": 0, "U4": 270, "U5": 270, "U6": 270,
+        **{f"U{i}": 180 for i in range(7, 11)},
+        **{f"D{i}": 0 for i in range(1, 7)},
+        "C12": 0, "J2": 90,
+    }
+    angles = {r["Designator"]: int(r["Rotation"]) for r in positions}
+    assert expected.items() <= angles.items(), "Repeat JLC placement review"
+    module = next(r for r in positions if r["Designator"] == "U2")
+    assert (module["Mid X"], module["Mid Y"], module["Layer"]) == (
+        "27.000mm", "47.350mm", "Top"
+    )
     assert (
         sorted(refs)
         == sorted(placed)
