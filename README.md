@@ -24,7 +24,7 @@
 
 [main](https://github.com/rigplane/rigswitch/tree/main) содержит текущий комплект для воспроизведения и документацию испытаний. Новые варианты сначала попадают в [develop](https://github.com/rigplane/rigswitch/tree/develop). Стабильной версии пока нет. Готовые комплекты будут публиковаться в [Releases](https://github.com/rigplane/rigswitch/releases).
 
-[Параметрические исходники](source/) · [STEP](cad/) · [Инструкции](docs/) · [Архив прототипов](archive/) · [Как предложить изменение](CONTRIBUTING.md) · [Сообщить о примерке](https://github.com/rigplane/rigswitch/issues/new?template=fit.md)
+[Параметрические исходники](source/) · [STEP](cad/) · [Инструкции](docs/) · [Архив прототипов](archive/) · [Правила веток и выпусков](AGENTS.md) · [Как предложить изменение](CONTRIBUTING.md) · [Сообщить о примерке](https://github.com/rigplane/rigswitch/issues/new?template=fit.md)
 
 ## English
 
