@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.4") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.5") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -210,8 +210,8 @@ def pcb():
             ]
         )
     st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
-    st += silk(26, 31.8, "RIGSWITCH  A5.4", 1, 1)
-    st += silk(27.8, 57, "RIGSWITCH   /   A5.4", 1.32)
+    st += silk(26, 31.8, "RIGSWITCH  A5.5", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.5", 1.32)
     st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
     st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
     # On the bottom view the negative-X edge is on the right.
@@ -219,6 +219,9 @@ def pcb():
     st += silk(39, 58.5, "UART0   3V3", 1)
     st += silk(20, 42, "USB DATA", 1.15, 1)
     st += silk(48, 10.15, "MOTOR", 1.2, 1)
+    for x, label in [(39.3,"S"),(41.8,"E"),(44.6,"G")]:
+        st += silk(37.6 if label == "S" else x, 28.1 if label == "S" else 29.68, label)
+    st += silk(10.4, 28.5, "VM")
     st += silk(56, 43.4, "CAL", 1.15)
     for i, t in enumerate(["G", "RST", "BT", "3V", "MR", "CL", "DA", "RX", "TX", "G"]):
         st += silk(15 + 3 * i, 62.45, t)
@@ -423,7 +426,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.4      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.5      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,
@@ -474,8 +477,8 @@ def schematic():
     block(
         2,
         1,
-        "06    UART0 recovery   /   3.3 V",
-        ["TP8", "TP9", "TP10"],
+        "06    UART0 3V3 and production probes",
+        ["TP8 TP11", "TP9 TP12", "TP10 TP13 TP14"],
     )
     for i in range(3):
         a, b = 2 * i + 1, 2 * i + 2

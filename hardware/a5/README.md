@@ -1,8 +1,8 @@
-# RigSwitch A5.4 controller
+# RigSwitch A5.5 controller
 
 **Engineering sample · 16 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected during bring-up.
 
-**A5.4 removes the station harness and revises USB, UART recovery and the regulator.** Read the [fabrication review](DFM.md) and [motor drawings, cable map and current calculations](MOTORS.md). The 33 BOM lines cover 70 board placements. Motor, mating plugs, contacts and cables are separate purchases.
+**A5.5 adds four test pads, a [two-screw board mount and test stand](fit/README.md) and a [motor-free ESPHome test](bench/README.md#station).** It keeps the A5.4 electrical interface and assembly files. Read the [fabrication review](DFM.md) and [motor drawings, cable map and current calculations](MOTORS.md). The 33 BOM lines cover 70 board placements. Motor, mating plugs, contacts and cables are separate purchases.
 
 Open [RigSwitch.kicad_pro](RigSwitch.kicad_pro) in KiCad 10. The schematic and board include project-local component definitions. They are board-specific, including pad numbering on the combined USB contacts. Use the supplied libraries when editing. The layout has no vendor STEP models.
 
@@ -63,17 +63,17 @@ U3 uses six 0.30 mm ground drills in the exposed pad with eight stencil aperture
 
 ## Sourcing and release checks
 
-[BOM](BOM.csv) and [CPL](CPL.csv) are review inputs. [THT](THT.csv) lists the two through-hole placements already in the BOM. Request factory manual welding for those or explicitly omit them from the assembly job. No DNP components. H1–H4 and TP1–TP10 are fabricated features. [Sourcing](sourcing.csv) records the public JLCPCB catalog snapshot of 2026-12-16. Stock is the overseasStockCount field, not reserved stock. Preorder minimum and minimum fit are separate catalog fields. Actual chargeable quantities, attrition, availability and manual assembly depend on the quote.
+[BOM](BOM.csv) and [CPL](CPL.csv) are review inputs. [THT](THT.csv) lists the two through-hole placements already in the BOM. Request factory manual welding for those or explicitly omit them from the assembly job. No DNP components. H1–H4 and TP1–TP14 are fabricated features. [Sourcing](sourcing.csv) records the public JLCPCB catalog snapshot of 2026-12-16. Stock is the overseasStockCount field, not reserved stock. Preorder minimum and minimum fit are separate catalog fields. Actual chargeable quantities, attrition, availability and manual assembly depend on the quote.
 
 | Supply risk | Decision |
 |---|---|
-| AS5600-ASOT C499458, 25 observed | Recheck before ordering. All 20 sensors matched in the largest draft. [AS5600-ASOM C79815](https://jlcpcb.com/partdetail/C79815) is another reel size, zero observed. [Infineon AS5600-ASOM-SOIC8](https://www.digikey.com/en/products/detail/infineon-technologies/AS5600-ASOM-SOIC8/29758430) is a procurement candidate. Confirm traceability and package before consignment. Both rely on the same sensor family |
+| AS5600-ASOT C499458, 20 observed | Recheck before ordering. Allow for assembly attrition. The previous A5.4 preview matched 20 sensors. [AS5600-ASOM C79815](https://jlcpcb.com/partdetail/C79815) is another reel size, zero observed. [Infineon AS5600-ASOM-SOIC8](https://www.digikey.com/en/products/detail/infineon-technologies/AS5600-ASOM-SOIC8/29758430) is a procurement candidate. Confirm traceability and package before consignment. Both rely on the same sensor family |
 | TCA9555PWR C465732, 16264 | [TI PW package](https://www.ti.com/product/TCA9555). Do not substitute a PCF8575 or a bare TCA9535 without input pull-ups |
 | ESP32-C6-WROOM-1-N4 C6034714, 547 | Compare the N8 version only after checking module dimensions, flash configuration and approved antenna |
 | TMC2226-SA-T C705366, 7136 | Prefer the integrated UART driver to C328952 at 10. Compare the same HTSSOP device in tube packaging through [Mouser](https://www.mouser.com/en/ProductDetail/Analog-Devices-Maxim-Integrated/TMC2226-SA). TMC2209 is a different land pattern |
 | SW1–SW6 C2837533, 199406 | Standard six millimetre SMT keys and discrete LEDs avoid the four remaining HOOYA illuminated keys. Qualify the exact pin pairs, travel and pad dimensions before accepting an alternative |
 
-Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.4 BOM, CPL and Gerbers together. Do not mix revisions. No parts have been reserved or ordered.
+Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.4 BOM, CPL and Gerbers together. Reimport A5.5 with its new Gerbers. Do not mix revisions. No parts have been reserved or ordered.
 
 1. Compare vendor drawings to the local footprints, especially pin 1, shell slots, connector pegs, HTSSOP EP, WROOM ground matrix and switch contact pairs. Check every rotation and bottom-side flip in JLC placement preview. Use the generated JLC-specific CPL. Direct KiCad placement exports omit the library corrections. Confirm the manual J1 orientation separately.
 2. Review thermal conduction, USB routing, Wi-Fi clearance and motor return paths. Fit a physical gauge with plugs and the mating cable harness.

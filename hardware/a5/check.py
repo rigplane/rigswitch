@@ -84,7 +84,10 @@ from collections import Counter
 
 counts = Counter(p.net for a in parts.values() for p in a.pads if p.net)
 assert all(count >= 2 for count in counts.values()), counts
-assert counts["ENN"] == 3
+assert counts["ENN"] == 4
+assert [pin(f"TP{i}",1) for i in range(11,15)] == ["ENN", "STEP", G, M]
+assert pin("TP11",1)==pin("U3",5) and pin("TP12",1)==pin("U3",20)
+assert pin("TP14",1)==pin("D7",1)
 for n, tp, name in [(24, 8, "UART_RX"), (25, 9, "UART_TX")]:
     assert pin("U2", n) == pin(f"TP{tp}", 1) == name and counts[name] == 2
 assert pin("TP10", 1) == G and pin("TP5", 1) == "TMC_RX"
@@ -175,4 +178,4 @@ for ref, width, height, pitch in [
 for ref, count in [("J1", 3), ("J2", 4)]:
     slots = [p.dr for p in parts[ref].pads if p.dr and p.dr[0] != p.dr[1]]
     assert len(slots) == count and all(max(s) >= 2 * min(s) for s in slots)
-print("A5.4 geometry, nets, motor, UART, J1 and panel checks passed")
+print("A5.5 geometry, nets, motor, UART, J1 and panel checks passed")

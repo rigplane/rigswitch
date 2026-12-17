@@ -1,8 +1,14 @@
-# RigSwitch A5.4 · fabrication review
+# RigSwitch A5.5 · fabrication review
 
 16 December 2026 · **Prototype hold**. Four layers, 1.6 mm FR-4, 1 oz outer copper, green mask, white silk, ENIG. Request planar epoxy fill and copper capping for via-in-pad. Quote 5, 10 or 20 single boards with double-sided standard assembly. Include manual insertion and soldering for J1 and J3 exactly once. No production release.
 
-## Changes since A5.3
+## A5.5 changes
+
+The BOM, CPL, THT, outline and four-hole board pattern are unchanged from A5.4. TP11–TP14 are exposed top copper, 1.4 mm square, with no stencil aperture. The short top 3V3 link near R13 was removed to make room. Both vias retain their plane connection. See [probe coordinates](bench/README.md#station). Recheck access with the actual probes.
+
+Keep the two-sided layout for the pilot. Top-mounted U1 would put the magnet beyond the present working gap. Moving J1 to the top exceeds the space under the lid. Putting the panel on the bottom would require a new user interface. Moving to ESP32-C3 changes pin assignment, boot straps and USB routing. Revisit after measuring first-article costs and timing.
+
+## A5.4 changes since A5.3
 
 - 177 ordinary vias plus six thermal vias. Same outline, stack requirements and TCA9555 panel.
 - J4, both external input channels, their logic and R4 removed. C28 added. GPIO0 now drives ENN directly with R13 pulling it high. Only J3 needs an internal cable.
@@ -46,7 +52,7 @@ These are geometric estimates excluding rails, extra connector clearance, toolin
 
 ## JLC placement review
 
-On 2026-12-16 the Standard two-sided preview matched 33 BOM lines and 70 placements. All three trial quantities matched the same parts. The preview does not reserve stock or constitute assembly sign-off.
+A5.5 has not been uploaded for preview. The following history applies to A5.4 only. On 2026-12-16 the Standard two-sided preview matched 33 BOM lines and 70 placements. All three trial quantities matched the same parts. The preview does not reserve stock or constitute assembly sign-off.
 
 **A5.4.** U4 is now TCA9555PWR C465732. The PW package has 0.65 mm pitch, with 12 lands per row. Pin 1 appears at the upper left in the bottom preview. Generate the JLC file with [assembly.py](assembly.py) and review both sides on each import. Angles are the numbers in the CSV, including bottom-side components.
 
@@ -66,4 +72,4 @@ Reviewed CPL SHA-256 `b8325940eab580fd04d7c402fad90eca7ff8af80ebe409f53810a1a9b6
 
 ## USB identity
 
-The [ESP32-C6 USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32c6/api-guides/usb-serial-jtag-console.html) is fixed-function. Its [VID:PID](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_device_const_COM.html) is 303A:1001, shared with other devices. Use serial number and a RigSwitch application handshake to identify the product. No custom USB PID is needed for A5.4. Reconsider if a later revision uses programmable USB.
+The [ESP32-C6 USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32c6/api-guides/usb-serial-jtag-console.html) is fixed-function. Its [VID:PID](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_device_const_COM.html) is 303A:1001, shared with other devices. Use serial number and a RigSwitch application handshake to identify the product. No custom USB PID is needed for A5.5. Reconsider if a later revision uses programmable USB.

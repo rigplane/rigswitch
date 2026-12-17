@@ -1,12 +1,12 @@
-# A5.4 engineering review
+# A5.5 engineering review
 
-16 December 2026 · **Prototype only.** KiCad passed the enabled rules. JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
+16 December 2026 · **Prototype only.** KiCad passed the enabled rules. On A5.4 only, JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
 
 ## USB routing
 
 The main B.Cu section runs 11.9 mm at 0.26 mm width and 0.24 mm gap over a local ground region on In2.Cu. F.Cu references In1.Cu. The two signal transitions have nearby ground stitches. Total routed segment mismatch is 0.069 mm, excluding package delay. Check [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html).
 
-[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This gives 90.8 Ω differential on a uniform section. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. The quote does not include controlled impedance. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
+[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This gives 90.8 Ω differential on a uniform section. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. The A5.4 quote does not include controlled impedance. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
 
 ## UART0 recovery
 

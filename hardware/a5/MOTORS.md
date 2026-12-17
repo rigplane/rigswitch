@@ -1,6 +1,6 @@
-# RigSwitch A5.4 · drive and harness
+# RigSwitch A5.5 · drive and harness
 
-**Selected for the A5.4 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
+**Selected for the A5.5 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
 
 ## Harnesses for the selected motor and board
 
@@ -34,7 +34,7 @@ Use a bipolar two-phase motor. The photo shows a six-position motor header witho
 
 **View from the shaft end, shaft pointing at the observer, connector at the bottom.** Count the six locations from left to right **in that drawing view only**. These are local position indices. Looking into the loose plug can mirror the order. Use J3 pad numbers, with pad 1 identified by the PCB, when terminating the other end.
 
-| Motor location | Drawing | J3 pad | A5.4 bridge output |
+| Motor location | Drawing | J3 pad | A5.5 bridge output |
 |---|---|---|---|
 | 1 | A | 3 | A1 |
 | 2 | vacant | — | — |

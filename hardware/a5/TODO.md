@@ -1,12 +1,13 @@
-# A5.4 release gates
+# A5.5 release gates
 
 - [x] Revise key patterns and component labels, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
-- [x] Match all 33 BOM groups and reimport the corrected placement file for both faces.
+- [ ] Upload the A5.5 Gerbers, BOM and CPL. Match all 33 BOM groups and reimport the corrected placement file for both faces.
 - [x] Revise USB geometry and local return plane, expose UART0, check J1 slot and net mapping, add feed-forward compensation.
 - [ ] Confirm actual stack and USB impedance, jack direction with assembler, J3 keying and clearance with real plugs.
 - [ ] Compare every package and polarity with supplier drawings and JLC preview. Audit the RF cutout, USB pair and thermal paths.
 - [ ] Validate the harness, actuator height, indicator windows and mechanical gauge.
-- [ ] Implement the disabled-by-default UART motion target. The [panel-only test](bench/README.md) has no motion code.
+- [ ] Implement the disabled-by-default UART motion target. The [station test](bench/README.md) has no motion code.
+- [ ] Measure fixture repeatability, magnet clearance, case retention, key travel and hands-on assembly time. Record failed cycles and rework.
 - [ ] Resolve U1 supply for the actual batch. Recheck all JLC quantities and manual welds.
 - [ ] Pass the unloaded, driver enable and coupled tests in [README](README.md).
 - [ ] Check via fill/capping, solder voids, surge clamp, VS waveforms and shunt returns at load.

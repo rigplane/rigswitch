@@ -58,7 +58,7 @@ front = [
 ]
 for i, x in enumerate((8, 20, 32, 44, 56), 1):
     front.extend(
-        [(f"SW{i}", 22.8 if i == 2 else x, 28.35), (f"D{i}", x, 37.1), (f"R{20 + i}", x + 3.6, 37.1)]
+        [(f"SW{i}", {2:22.8, 4:48.0}.get(i,x), 30.1 if i==1 else 28.35), (f"D{i}", x, 37.1), (f"R{20 + i}", x + 3.6, 37.1)]
     )
 back = [
     ("J1", 16, 18),

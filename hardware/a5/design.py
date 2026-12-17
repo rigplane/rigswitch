@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.4. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.5. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-outline = json.loads(Path("outline.json").read_text())
+outline = json.loads(Path(__file__).with_name("outline.json").read_text())
 VIA_DIAMETER, VIA_DRILL = 0.60, 0.30
 parts = {}
 G, V, M = "GND", "3V3", "VM"
@@ -183,6 +183,9 @@ for i, net in enumerate(["GND", "RESET", "BOOT", "3V3", "TMC_RX", "SCL", "SDA", 
         [(0, 0, 1.6, 1.6)],
         net,
     )
+# Manufacturing probes, bare copper with mask openings, no paste.
+for index, (signal,x,y) in enumerate([("ENN",41.8,28.1),("STEP",39.3,28.1),(G,44.6,28.1),(M,7.8,28.5)],11):
+    place(f"TP{index}", signal, 0, x,y,0,(1.5,1.5),[(0,0,1.4,1.4)],signal)
 # Motor IC. HTSSOP in horizontal orientation (pin one at lower left).
 tmc = [
     (sg * (i - 6.5) * 0.65, sg * 2.9, 0.36, 1.6) for sg in (1, -1) for i in range(14)
@@ -213,7 +216,7 @@ r(11, "10k", 55.8, 15, "VREF", "V5", 270)
 r(12, "2k", 51.3, 8.8, "VREF", G, 90)
 r(13, "4k7", 43, 25.9, "ENN", V)
 c(12, 40.1, 17.9, M, val="100u35", rot=180, s=1)
-# Motor harness. No external permission harness on A5.4.
+# Motor harness. No external permission harness on A5.5.
 place(
     "J3", "XH-2.50-4P", 7429634, 48, 3.8, 1, (13, 6),
     [((i - 1.5) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(4)],
