@@ -1,8 +1,8 @@
-# RigSwitch A5.6 controller
+# RigSwitch A5.7 controller
 
 **Engineering sample · 16 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected during bring-up.
 
-**Cost study for the A55 mechanical kit.** U2 changes to ESP32-C3-WROOM-02-N4 and U3 to TMC2209-LA-T. R4 now pulls GPIO2 high. Use the new layout, BOM, placement list and C3 bench images together. The A55 [case and fixture](fit/README.md) are unchanged. See the [motor-free test](bench/README.md#station), [fabrication review](DFM.md) and [motor harness](MOTORS.md). The 33 BOM lines cover 71 placements. Motor, mating plugs, contacts and cables are separate purchases.
+**A5.7 engineering build.** U2 changes to ESP32-C3-WROOM-02-N4 and U3 to TMC2209-LA-T. R4 now pulls GPIO2 high. Use the new layout, BOM, placement list and C3 bench images together. A5.7 uses the UMW panel expander, XUNPU power jack and a manually fitted radial polymer capacitor. The [case](fit/README.md) adds integral detents and retains the A55 test fixture. See the [motor-free test](bench/README.md#station), [fabrication review](DFM.md) and [motor harness](MOTORS.md). The 33 BOM lines cover 71 placements. Motor, mating plugs, contacts and cables are separate purchases.
 
 Open [RigSwitch.kicad_pro](RigSwitch.kicad_pro) in KiCad 10. The schematic and board include project-local component definitions. They are board-specific, including pad numbering on the combined USB contacts. Use the supplied libraries when editing. The layout has no vendor STEP models.
 
@@ -29,7 +29,7 @@ The fit check used simplified envelopes for the A5 lid, posts, base and parts. I
 
 ## Electrical interface
 
-* **J1** is a centre-positive PJ-102A. Use a regulated 12 V source for first power. The intended station range is 12–13.8 V. F1 is a 2 A hold PTC. D7 blocks reverse input. D8 clamps transients on VM. Check the 35 V bulk capacitor, TVS margin and motor regeneration at the connector. This is not an automotive load-dump design.
+* **J1** is a centre-positive XUNPU DC-005-A200. Use a regulated 12 V source for first power. The intended station range is 12–13.8 V. F1 is a 2 A hold PTC. D7 blocks reverse input. D8 clamps transients on VM. Check the 35 V bulk capacitor, TVS margin and motor regeneration at the connector. This is not an automotive load-dump design.
 * **U5** TPS54302. R27/R28 set 0.596 × (1 + 100000 / 22000) = 3.305 V nominal. C28 adds 47 pF across R27. Check startup, load steps and ripple with the actual 10 µH inductor and biased output capacitors. See [review](REVIEW.md).
 * **J2** self-powered USB-C service data, 5.1k Rd on each CC. VBUS only goes to the ESD circuit and C16. Apply DC to program. The board lacks VBUS sensing. Check attach and detach behavior, powered-off leakage and USB D+/D− impedance and skew before release. The pair is not impedance-qualified. TP1…TP7 are GND, RESET, BOOT, 3V3, TMC_RX, SCL and SDA. See [UART0 recovery](REVIEW.md#uart0-recovery) for TP8–TP10.
 * **J3** pins 1–4 are B1, B2, A1, A2. Each pair is one winding. Never change motor wiring while energized. U3 uses external 0.1 Ω shunts and a nominal 0.83 V analog reference. With the 0.325 V sense range and full current scale the estimate is about 0.64 A RMS per phase. Check VREF, actual current, shunt return paths, EP solder coverage and temperature. Start with reduced UART current and an unloaded shaft.
@@ -57,23 +57,23 @@ U3 uses four 0.30 mm ground drills in the exposed pad with nine stencil aperture
 ### Post-review drawing checks
 
 - [Megastar XH drawing](https://datasheet.lcsc.com/datasheet/pdf/b6485336b632e2154edb645863f2dabe.pdf?productCode=C7429634) covers J3. Despite the 2.54 in the name the specified pitch is 2.50 mm. Pin span is 7.50 mm. Board drill 1.00 mm is at the top of the recommended 0.90 +0.10/−0.00 mm range. Check finished-hole tolerance with the fab and physically test the keyed plugs.
-- [C12 RVE drawing](https://datasheet.lcsc.com/datasheet/pdf/2a2e14abd3666289f90d1a942d658f0c.pdf?productCode=C2836437), pp. 2, 5–6. Body Ø6.3 × 7.7 mm, base 6.6 mm, terminal span 7.2 mm, inner gap 2.1 mm. Board pads span 8.2 mm with 1.4 mm inner gap. The nominal leads fit. Confirm paste and bottom polarity with the assembler.
-- [PJ-102A drawing](https://www.sameskydevices.com/product/resource/pj-102a.pdf), sheet 2. Bottom, opening at x = −1, pointing toward the USB edge. See [J1 checks](REVIEW.md#j1-orientation).
+- [Aishi C12](https://datasheet.lcsc.com/datasheet/pdf/4f2b65a692884980a230bcbc91aa900e.pdf?productCode=C122240). SPZ1VM101E08O00RAXXX, radial solid polymer 100 µF 35 V, Ø6.3 × 8 mm, pitch 2.5 mm, leads Ø0.5 mm, pads Ø1.6 mm with Ø1.0 mm holes. Install below after both SMT passes. Positive pad 1 (42.1, 14.7) to VM, negative pad 2 (39.6, 14.7) to ground. Looking directly at the underside, positive is on the left. Check lead trimming and clearance to the gear.
+- [XUNPU J1](https://datasheet.lcsc.com/datasheet/pdf/0f7696801952c83720863317845467ef.pdf?productCode=C720557). Bottom, opening toward USB. See [J1 checks](REVIEW.md#j1-orientation).
 - A separate lid study uses Ø2.4 mm light apertures at D1–D6. Check visibility, key access, harness clearance and strain relief before freezing the enclosure.
 
 ## Sourcing and release checks
 
-[BOM](BOM.csv) and [CPL](CPL.csv) are review inputs. [THT](THT.csv) lists the two through-hole placements already in the BOM. Request factory manual welding for those or explicitly omit them from the assembly job. No DNP components. H1–H4 and TP1–TP14 are fabricated features. [Sourcing](sourcing.csv) records the public JLCPCB catalog snapshot of 2026-12-16. Stock is the overseasStockCount field, not reserved stock. Preorder minimum and minimum fit are separate catalog fields. Actual chargeable quantities, attrition, availability and manual assembly depend on the quote.
+[BOM](BOM.csv) and [CPL](CPL.csv) are review inputs. [THT](THT.csv) lists the three through-hole placements already in the BOM. Request factory manual welding for those or explicitly omit them from the assembly job. No DNP components. H1–H4 and TP1–TP14 are fabricated features. [Sourcing](sourcing.csv) records the public JLCPCB catalog snapshot of 2026-12-16. Stock is the overseasStockCount field, not reserved stock. Preorder minimum and minimum fit are separate catalog fields. Actual chargeable quantities, attrition, availability and manual assembly depend on the quote.
 
 | Supply risk | Decision |
 |---|---|
 | AS5600-ASOT C499458, 20 observed | Recheck before ordering. Allow for assembly attrition. The previous A5.4 preview matched 20 sensors. [AS5600-ASOM C79815](https://jlcpcb.com/partdetail/C79815) is another reel size, zero observed. [Infineon AS5600-ASOM-SOIC8](https://www.digikey.com/en/products/detail/infineon-technologies/AS5600-ASOM-SOIC8/29758430) is a procurement candidate. Confirm traceability and package before consignment. Both rely on the same sensor family |
-| TCA9555PWR C465732, 16264 | [TI PW package](https://www.ti.com/product/TCA9555). Do not substitute a PCF8575 or a bare TCA9535 without input pull-ups |
+| [UMW TCA9555PWR C42420608](https://www.umw-ic.com/static/pdf/0995f6b3049043568fc58630057cfef1.pdf), 13539 | Verify register map, reset and input pull-ups. TI C465732 is an alternate requiring separate qualification. Do not substitute a PCF8575 or a bare TCA9535 without input pull-ups |
 | ESP32-C3-WROOM-02-N4 C2934560, 12962 | Verify antenna clearance, pad alignment, 4 MB flash and boot mode |
 | TMC2209-LA-T C2150710, 8514 | QFN28 with exposed ground. Verify pin 1 in preview and inspect the thermal joint on a sample |
 | SW1–SW6 C2837533, 199406 | Standard six millimetre SMT keys and discrete LEDs avoid the four remaining HOOYA illuminated keys. Qualify the exact pin pairs, travel and pad dimensions before accepting an alternative |
 
-Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.4 BOM, CPL and Gerbers together. Reimport A5.6 with its new Gerbers. Do not mix revisions. No parts have been reserved or ordered.
+Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.7 BOM, corrected CPL and Gerbers together for five units. Do not mix revisions. No parts have been reserved or ordered.
 
 1. Compare vendor drawings to the local footprints, especially pin 1, shell slots, connector pegs, QFN EP, WROOM ground matrix and switch contact pairs. Check every rotation and bottom-side flip in JLC placement preview. Use the generated JLC-specific CPL. Direct KiCad placement exports omit the library corrections. Confirm the manual J1 orientation separately.
 2. Review thermal conduction, USB routing, Wi-Fi clearance and motor return paths. Fit a physical gauge with plugs and the mating cable harness.

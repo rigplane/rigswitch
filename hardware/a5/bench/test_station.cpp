@@ -19,7 +19,7 @@ struct Port {
   }
   void reply(uint8_t version=0x21, uint8_t inputs=0x41, uint8_t high=0) {
     uint8_t r[]={5,255,6,version,0,high,inputs};
-    data.insert(data.end(),r,r+7); data.push_back(rs56::crc(r,7));
+    data.insert(data.end(),r,r+7); data.push_back(rs57::crc(r,7));
   }
 };
 struct I2C {
@@ -32,7 +32,7 @@ struct I2C {
 };
 int main(){
   Port port;
-  rs56::Driver driver;
+  rs57::Driver driver;
   uint32_t t=0xfffffff0;
   for(int i=0;i<4;++i) {
     assert(driver.tick(port,t)==(i>0));
@@ -45,22 +45,22 @@ int main(){
   driver.tick(port,t);
   assert(!driver.tick(port,t+101) && driver.reads()==0);
   for(int n=0;n<12;++n) {
-    rs56::Driver d;Port u;d.tick(u,0);u.reply();u.data[n]^=1;
+    rs57::Driver d;Port u;d.tick(u,0);u.reply();u.data[n]^=1;
     assert(!d.tick(u,20));
   }
   for(auto b:{0,4,8,0x81}){
-    rs56::Driver d;Port u;d.tick(u,0);u.reply(0x21,b);assert(!d.tick(u,20));
+    rs57::Driver d;Port u;d.tick(u,0);u.reply(0x21,b);assert(!d.tick(u,20));
   }
   for(auto b:{1,2}) {
-    rs56::Driver d;Port u;d.tick(u,0);u.reply(0x21,65,b);assert(!d.tick(u,20));
+    rs57::Driver d;Port u;d.tick(u,0);u.reply(0x21,65,b);assert(!d.tick(u,20));
   }
-  {rs56::Driver d;Port u;d.tick(u,0);u.reply(0x20);assert(!d.tick(u,20));}
-  {rs56::Driver d;Port u;d.tick(u,0);u.reply();u.data.push_back(0);assert(!d.tick(u,20));}
+  {rs57::Driver d;Port u;d.tick(u,0);u.reply(0x20);assert(!d.tick(u,20));}
+  {rs57::Driver d;Port u;d.tick(u,0);u.reply();u.data.push_back(0);assert(!d.tick(u,20));}
   I2C bus;
-  assert(rs56::shaft(bus)==4095);
-  bus.fault=true;assert(rs56::shaft(bus)==-1);bus.fault=false;
-  for(auto s:{0,8,16,40,48,56}){bus.status=s;assert(rs56::shaft(bus)==-1);}
-  rs56::Cycle seq;
+  assert(rs57::shaft(bus)==4095);
+  bus.fault=true;assert(rs57::shaft(bus)==-1);bus.fault=false;
+  for(auto s:{0,8,16,40,48,56}){bus.status=s;assert(rs57::shaft(bus)==-1);}
+  rs57::Cycle seq;
   assert(!seq.update(true,0,4090));
   assert(!seq.update(true,2,4090) && seq.origin==-1);
   assert(!seq.update(true,0,4090));
@@ -73,5 +73,5 @@ int main(){
   assert(seq.update(true,0,250));
   assert(!seq.update(false,0,250) && seq.phase==0);
   assert(!seq.update(true,0,-1));
-  puts("A5.6 UART, echo, CRC, IOIN, sensor, key sequence and rollover passed");
+  puts("A5.7 UART, echo, CRC, IOIN, sensor, key sequence and rollover passed");
 }

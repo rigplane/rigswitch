@@ -1,7 +1,8 @@
-# A5.6 release gates
+# A5.7 release gates
 
 - [x] Reroute C3, QFN bridge, USB and boot straps, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
-- [ ] Upload the A5.6 Gerbers, BOM and CPL. Match all 33 BOM groups and reimport the corrected placement file for both faces.
+- [x] Match 33 BOM groups for five boards and reimport the corrected A5.7 CPL at JLCPCB.
+- [ ] Confirm U2 sees one reflow only. Hand solder C12 and both headers after SMT. Verify J1 with a plug and verify C12 polarity.
 - [x] Revise USB geometry and local return plane, expose UART0, check J1 slot and net mapping, add feed-forward compensation.
 - [ ] Confirm actual stack and USB impedance, jack direction with assembler, J3 keying and clearance with real plugs.
 - [ ] Compare every package and polarity with supplier drawings and JLC preview. Audit the RF cutout, USB pair and thermal paths.

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-# RigSwitch A5.6 panel test only. Disconnect J3 before powering.
+# RigSwitch A5.7 panel test only. Disconnect J3 before powering.
 esphome:
-  name: rigswitch-a56-panel
+  name: rigswitch-a57-panel
   min_version: 2026.11.3
   includes: [panel.h]
 

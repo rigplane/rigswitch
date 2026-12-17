@@ -1,4 +1,4 @@
-# A5.6 engineering review
+# A5.7 engineering review
 
 16 December 2026 · **Prototype only.** KiCad passed the enabled rules. On A5.4 only, JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
 
@@ -18,7 +18,7 @@ R27/R28 = 100 kΩ / 22 kΩ, C28 = 47 pF C0G across R27. First-order divider zero
 
 ## J1 orientation
 
-[Same Sky PJ-102A](https://www.sameskydevices.com/product/resource/pj-102a.pdf), sheet 2. Bottom 180°, opening toward the same edge as J2. In top-view coordinates the front is at x = −1 mm. In the mirrored underside preview this points right. Pin 1 (12.7, 19.8) centre positive feeds F1 then D7. Pin 2 (6.7, 19.8) sleeve to GND. Pin 3 (9.7, 15.1) switched terminal unused. Plated slots 1 × 2, 1 × 2 and 2 × 1 mm. JLC shows only a marker. Request a manual orientation check and verify with a plug before first power.
+[XUNPU DC-005-A200](https://datasheet.lcsc.com/datasheet/pdf/0f7696801952c83720863317845467ef.pdf?productCode=C720557). Bottom entry facing out at x = −1 mm, pointing right in the mirrored bottom preview. The intended centre contact (drawing 4, board 1) at (12.8, 19.8) feeds F1. Pin 2 at (6.6, 19.8) is assigned to ground. Pin 3 at (10.1, 15.1) is unused. Slots 0.8 × 3, 0.8 × 3 and 3 × 0.8 mm. **Before fabrication** check contact numbers, sleeve and switch continuity on a loose sample or obtain factory confirmation with a 5.5 × 2.1 plug inserted and removed. The preview checks orientation only. Check polarity and ground again before first power.
 
 ## RF and assembly
 - **RF coexistence.** The module antenna sits above a cutout. The enclosure cannot guarantee 15 mm clear space in every direction. Check with the lid, motor, actual coax cables and each metal switch. Consider relocating the module if necessary. Include receiver noise comparisons with logic off, idle, Wi-Fi active and motor moving. Test link loss with motion disabled.

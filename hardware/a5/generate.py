@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.6") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.7") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -210,8 +210,8 @@ def pcb():
             ]
         )
     st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
-    st += silk(26, 31.8, "RIGSWITCH  A5.6", 1, 1)
-    st += silk(27.8, 57, "RIGSWITCH   /   A5.6", 1.32)
+    st += silk(26, 31.8, "RIGSWITCH  A5.7", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.7", 1.32)
     st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
     st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
     # On the bottom view the negative-X edge is on the right.
@@ -232,13 +232,13 @@ def pcb():
         (36.35, 36.4, 1),
         (24.65, 49.1, 0),
         (14, 43.8, 1),
-        (12.7, 22, 1),
+        (12.8, 22.25, 1),
     ]:
         st += f'(gr_circle (center {at(x, y)}) (end {at(x + 0.09, y)}) (stroke (width .16) (type solid)) (fill yes) (layer "{plane[b]}.SilkS"))'
     for i, x in enumerate([8, 20, 32, 44, 56, 56]):
         st += silk(x - 1.97, 38.5 if i < 5 else 55.5, "K")
     for x, y, t, b in [
-        (42.5, 16.25, "+", 1),
+        (45.0, 14.7, "+", 1),
         (2.1, 29.35, "K", 0),
         (3, 12.45, "K", 0),
     ]:
@@ -426,7 +426,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.6      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.7      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,

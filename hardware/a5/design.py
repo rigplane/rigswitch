@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.6. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.7. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
@@ -104,7 +104,6 @@ def c(n, x, y, a=V, b=G, val="100n", rot=0, s=0):
         "10u": 96446,
         "22u": 45783,
         "10u50": 440198,
-        "100u35": 2836437,
     }[val]
     two(
         "C" + str(n),
@@ -114,7 +113,7 @@ def c(n, x, y, a=V, b=G, val="100n", rot=0, s=0):
         y,
         a,
         b,
-        {"22u": "0805", "10u50": "0805", "100u35": "AL"}.get(val, "0603"),
+        {"22u": "0805", "10u50": "0805"}.get(val, "0603"),
         rot,
         s,
     )
@@ -206,8 +205,13 @@ c(11, 49.4, 8.8, "VREF", rot=90)
 r(11, "10k", 55.8, 15, "VREF", "V5", 270)
 r(12, "2k", 51.3, 8.8, "VREF", G, 90)
 r(13, "4k7", 43, 25.9, "ENN", V)
-c(12, 40.1, 17.9, M, val="100u35", rot=180, s=1)
-# Motor harness. No external permission harness on A5.6.
+# C12 radial polymer, installed below after both oven passes.
+place(
+    "C12", "100u35-PZ", 122240, 40.85, 14.7, 1, (6.8, 6.8),
+    [(1.25, 0, 1.6, 1.6, 1, 1), (-1.25, 0, 1.6, 1.6, 1, 1)],
+    "VM GND", "POS NEG", 180,
+)
+# Motor harness. No external permission harness on A5.7.
 place(
     "J3", "XH-2.50-4P", 7429634, 48, 3.8, 1, (13, 6),
     [((i - 1.5) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(4)],
@@ -219,8 +223,8 @@ c(23, 42, 22.9, M, val="10u50", rot=180)
 # Front panel. TCA9555 resets to inputs. Preload LED latches before enabling outputs.
 place(
     "U4",
-    "TCA9555PWR",
-    465732,
+    "TCA9555PWR(UMW)",
+    42420608,
     32,
     40,
     1,
@@ -319,23 +323,23 @@ c(16, 8.9, 38.2, "VBUS", s=1)
 # Centre positive barrel, bottom. Third terminal is the unused switched contact.
 place(
     "J1",
-    "PJ-102A",
-    20518877,
+    "DC-005-A200",
+    720557,
     6.2,
     19.8,
     1,
     (14.4, 9.5),
     [
-        (6.5, 0, 1.9, 2.55, 1, 2.0),
-        (0.5, 0, 1.9, 2.55, 1, 2.0),
-        (3.5, -4.7, 2.55, 1.9, 2.0, 1),
+        (6.6, 0, 1.7, 3.9, 0.8, 3),
+        (0.4, 0, 1.7, 3.9, 0.8, 3),
+        (3.9, -4.7, 3.9, 1.7, 3, 0.8),
     ],
     "RAW GND -",
     "TIP SLEEVE NC",
     180,
 )
 two("F1", "2A PTC", 18198343, 10.6, 25.2, "RAW", "FUSED", "1812", 180)
-two("D7", "SS54B", 32513, 4.3, 24.95, M, "FUSED", "SMB", 90)
+two("D7", "SS54B", 32513, 4.0, 24.95, M, "FUSED", "SMB", 90)
 two("D8", "SMBJ15A", 113988, 3.0, 17.0, M, G, "SMB", 270)
 # 3.3 V buck. EN has an internal pull-up. Feedback 100k over 22k with 47 pF feedforward.
 place(

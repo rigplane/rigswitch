@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.6 fit samples. Coordinates in mm. Writes no G-code."""
+"""RigSwitch A5.7 fit samples. Coordinates in mm. Writes no G-code."""
 import sys, argparse, math
 from pathlib import Path
 import numpy as np
 import trimesh
 import manifold3d as md
 import panel4b as p
-import fascia5
+import fascia5, retention
 from panel4b import pin, box, rect, M
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -41,7 +41,7 @@ def housing():
         base += pin(x,y,p.B-12,p.B,4.4)+peg(x,y,p.B)
         # Printed against the inside of the roof. 0.20 mm nominal lift allowed.
         lid += pin(x,y,p.BT+.20,51.1,7.2)-pin(x,y,p.BT,51.2,4.2)
-    return base,lid
+    return retention.engage(base,lid)
 
 def fixture():
     stand = rect(-46,20,-34,34,0,FLOOR,4)
@@ -85,7 +85,7 @@ def bodies(z):
         elif a.ref.startswith('SW'):
             s=box(x-3,x+3,y-3,y+3,z+1.6,z+5.5)+pin(x,y,z+5.5,z+8.6,3.6)
         else:
-            height={'C12':8,'U1':1.75,'U2':3.2,'U3':1.0,'J3':7,'L1':3.2,'D7':2.5,'D8':2.5}.get(a.ref,1.8)
+            height={'C12':9.5,'U1':1.75,'U2':3.2,'U3':1.0,'J3':7,'L1':3.2,'D7':2.5,'D8':2.5}.get(a.ref,1.8)
             bot=z-height if a.side else z+1.6
             s=box(x-w,x+w,y-d,y+(13.1 if a.ref=='U2' else d),bot,bot+height)
         yield a.ref,s
@@ -96,6 +96,7 @@ def clear(a,b,what):
 
 def verify(dest):
     base,lid=housing()
+    retention.check_motion(base,lid)
     stand,wheel=fixture()
     clear(stand,wheel,'bearing')
     clear(base,lid,'lid')
@@ -114,10 +115,12 @@ def verify(dest):
         clear(base,pin(x,y,-1,5,3.4),'case screws')
     assert abs(SEAT-1.75-MAGNET_TOP-1.02)<.00001
     dest.mkdir(exist_ok=True,parents=True)
-    for name,m in [('Base',base),('Lid',lid.mirror((0,0,1))),('Tester',stand),('Rotor',wheel)]:
+    a,b=retention.samples(base,lid)
+    for name,m in [('Clip',a),('Socket',b.mirror((0,0,1))),('Base',base),('Lid',lid.mirror((0,0,1))),('Tester',stand),('Rotor',wheel)]:
         mesh=p.mesh(m)
         mesh.apply_translation(-mesh.bounds[0])
-        out=dest/f'{name}-A55.stl'
+        rev = 'A55' if name in ('Tester','Rotor') else 'A57'
+        out=dest/f'{name}-{rev}.stl'
         mesh.export(out)
         chk=trimesh.load(out)
         assert chk.is_volume and len(chk.split())==1, name

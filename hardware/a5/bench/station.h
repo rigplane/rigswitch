@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace rs56 {
+namespace rs57 {
 // TMC2209 rev. 1.09 section 4.2. Bytes are fed least-significant bit first.
 inline uint8_t crc(const uint8_t *p, size_t n) {
   uint8_t c = 0;
@@ -93,4 +93,4 @@ struct Cycle {
  private:
   bool reset() { *this = Cycle{}; return false; }
 };
-}  // namespace rs56
+}  // namespace rs57

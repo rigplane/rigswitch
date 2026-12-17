@@ -9,14 +9,15 @@ from collections import defaultdict
 # Corrections are relative to the design rotations and tied to these exact parts.
 # A changed LCSC part, orientation or mounting side requires another preview.
 jlc_offsets = {
+    720557: 180,  # jack opens toward USB edge on underside
+    122240: 180,  # radial polymer, plus on VM
     499458: -90,   # AS5600
     2150710: -90,   # TMC2209
-    465732: -90,  # TCA9555
+    42420608: -90,  # TCA9555
     311983: -90,   # TPS54302
     7519: -90,     # USBLC6
     2286: -90,     # red LED
     165948: 180,   # USB-C receptacle
-    2836437: 180,  # polarized bulk capacitor
 }
 
 buy = defaultdict(list)
@@ -43,12 +44,12 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
             "U4": "TSSOP24",
             "U5": "SOT23-6",
             "U6": "SOT23-6",
-            "J1": "PJ-102A",
+            "J1": "DC-005-A200",
             "J2": "TYPE-C-31-M-12",
             "J3": "XH-4",
             "L1": "0530",
             "F1": "1812",
-            "C12": "D6.3",
+            "C12": "D6.3-P2.5",
             "D7": "SMB",
             "D8": "SMB",
             "R9": "1206",
@@ -65,7 +66,12 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
             # pin-one orientation at JLC before ordering.
             side = "Bottom" if t.side else "Top"
             angle = (t.rot + jlc_offsets.get(t.code, 0)) % 360
-            pos.writerow([t.ref, f"{t.x:.3f}mm", f"{63.6 - t.y:.3f}mm", side, angle])
+            # C720557 preview uses a displaced library origin. Never move the PCB slots.
+            x, y = t.x, 63.6 - t.y
+            if t.ref == "J1":
+                x -= 3.70
+                y -= 2.35
+            pos.writerow([t.ref, f"{x:.3f}mm", f"{y:.3f}mm", side, angle])
             if data["Mode"] == "manualWeld":
                 manual.writerow(
                     [
@@ -86,10 +92,13 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
     expected = {
         "U1": 270, "U2": 0, "U3": 0, "U4": 270, "U5": 270, "U6": 270,
         **{f"D{i}": 0 for i in range(1, 7)},
-        "C12": 0, "J2": 90,
+        "C12": 0, "J1": 0, "J2": 90,
     }
     angles = {r["Designator"]: int(r["Rotation"]) for r in positions}
     assert expected.items() <= angles.items(), "Repeat JLC placement review"
+    for ref, px, py in [("J1", "2.500mm", "41.450mm"), ("C12", "40.850mm", "48.900mm")]:
+        entry = next(r for r in positions if r["Designator"] == ref)
+        assert (entry["Mid X"], entry["Mid Y"], entry["Layer"]) == (px, py, "Bottom")
     module = next(r for r in positions if r["Designator"] == "U2")
     assert (module["Mid X"], module["Mid Y"], module["Layer"]) == (
         "27.000mm", "49.600mm", "Top"
@@ -99,7 +108,7 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
         == sorted(placed)
         == sorted(a.ref for a in parts.values() if a.code)
     )
-    assert sorted(row["Designator"] for row in csv.DictReader(h)) == ["J1", "J3"]
+    assert sorted(row["Designator"] for row in csv.DictReader(h)) == ["C12", "J1", "J3"]
     for row in bom_rows:
         for name in row["Designator"].split(","):
             assert row["LCSC Part #"] == "C" + str(parts[name].code)
