@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+"""Independent dimensional and connectivity invariants for A5."""
+
+from design import *
+from itertools import combinations
+from math import hypot
+
+
+def gap(a, b):
+    x = abs(a.x - b.x) - (a.w + b.w) / 2
+    y = abs(a.y - b.y) - (a.h + b.h) / 2
+    return hypot(max(x, 0), max(y, 0)) if x > 0 or y > 0 else max(x, y)
+
+
+for a in parts.values():
+    a.w, a.h = a.size
+for a, b in combinations(parts.values(), 2):
+    if a.side == b.side or "H" in (a.ref[0], b.ref[0]):
+        assert gap(a, b) >= 0, (a.ref, b.ref)
+    for p in a.pads:
+        for q in b.pads:
+            if a.side == b.side or p.dr or q.dr:
+                assert gap(p, q) >= 0.15, (a.ref, b.ref)
+for ref, x, y in [
+    ("U1", 46, 31.8),
+    ("H1", 8.5, 54.3),
+    ("H2", 8.5, 9.3),
+    ("H3", 62, 59.2),
+    ("H4", 62, 4.4),
+    ("SW6", 56, 49.8),
+] + [(f"SW{i + 1}", 8 + 12 * i, 32.8) for i in range(5)]:
+    assert (parts[ref].x, parts[ref].y) == (x, y)
+
+
+def pin(ref, n):
+    return parts[ref].pads[n - 1].net
+
+
+assert [pin("U1", i) for i in (1, 2, 4, 6, 7, 8)] == [V, V, G, "SDA", "SCL", G]
+assert [pin("U2", i) for i in (8, 9, 13, 14, 20, 21, 27)] == [
+    "ENN",
+    "STEP",
+    "DM",
+    "DP",
+    "SDA",
+    "SCL",
+    "DIR",
+]
+assert pin("U3", 5) == pin("U2", 8) == pin("R13", 1) == "ENN"
+assert pin("R13", 2) == V and parts["R13"].val == "4k7"
+assert "J4" not in parts
+# PJ-102A drawing, sheet 2. Mirror the vendor top view for bottom placement.
+jack = parts["J1"]
+assert jack.side == 1 and jack.rot == 180
+assert [(p.name, p.net, p.x, p.y) for p in jack.pads] == [
+    ("TIP", "RAW", 12.7, 19.8), ("SLEEVE", G, 6.7, 19.8), ("NC", "", 9.7, 15.1)
+]
+assert [p.dr for p in jack.pads] == [[1, 2], [1, 2], [2, 1]]
+assert round(jack.pads[0].x - 13.7, 2) == -1
+assert pin("F1", 1) == "RAW" and pin("F1", 2) == pin("D7", 2) == "FUSED"
+assert pin("D7", 1) == M
+assert [pin("J3", i) for i in range(1, 5)] == ["B1", "B2", "A1", "A2"]
+assert {a.ref for a in parts.values() for p in a.pads if p.net == "VBUS"} == {
+    "U6",
+    "J2",
+    "C16",
+}
+assert (parts["U4"].val, parts["U4"].code) == ("TCA9555PWR", 465732)
+assert [pin("U4", i) for i in (1, 2, 3, 12, 21, 22, 23, 24)] == [
+    "", G, G, G, G, "SCL", "SDA", V
+]
+assert all(not pin("U4", i) for i in (10, 11, 19, 20))
+assert pin("U5", 4) == pin("R27", 1) == pin("R28", 1) == "FB"
+assert pin("R27", 2) == V and pin("R28", 2) == G
+assert (parts["C28"].val, parts["C28"].code) == ("47p", 1671)
+assert [pin("C28", i) for i in (1, 2)] == ["FB", V]
+assert (parts["R27"].val, parts["R27"].code) == ("100k", 25803)
+assert (parts["R28"].val, parts["R28"].code) == ("22k", 31850)
+assert 3.30 < 0.596 * (1 + 100 / 22) < 3.31
+for i in range(1, 7):
+    assert pin("U4", i + 3) == pin(f"SW{i}", 1) == pin(f"SW{i}", 2) == f"K{i}"
+    assert pin("U4", i + 12) == pin(f"D{i}", 2) == f"L{i}"
+from collections import Counter
+
+counts = Counter(p.net for a in parts.values() for p in a.pads if p.net)
+assert all(count >= 2 for count in counts.values()), counts
+assert counts["ENN"] == 4
+assert [pin(f"TP{i}",1) for i in range(11,15)] == ["ENN", "STEP", G, M]
+assert pin("TP11",1)==pin("U3",5) and pin("TP12",1)==pin("U3",20)
+assert pin("TP14",1)==pin("D7",1)
+for n, tp, name in [(24, 8, "UART_RX"), (25, 9, "UART_TX")]:
+    assert pin("U2", n) == pin(f"TP{tp}", 1) == name and counts[name] == 2
+assert pin("TP10", 1) == G and pin("TP5", 1) == "TMC_RX"
+assert parts["C7"].val == "22n" and parts["C7"].code == 77571
+assert parts["C8"].val == "100n"
+assert pin("U3", 29) == G and len(set(thermal_vias)) == 6
+assert all(abs(x - 49) <= 1.5 and abs(y - 15) < 0.66 for x, y in thermal_vias)
+routes = [l.split() for l in Path("copper.txt").read_text().splitlines()]
+assert (VIA_DIAMETER, VIA_DRILL) == (0.60, 0.30)
+assert sum(row[1] == "v" for row in routes) + len(thermal_vias) == 183
+for phase in ["A1", "A2", "B1", "B2"]:
+    assert min(float(r[-1]) for r in routes if r[0] == phase and r[1] != "v") >= 0.30
+assert sum(1 for r in routes if r[:2] == [M, "1"] and float(r[-1]) >= 1.05) >= 6
+assert sum(1 for r in routes if r[:2] == [M, "v"]) >= 6
+
+# Match both Type-C branches. Each net includes one equal-length mirror link.
+def usb_length(*names):
+    return sum(hypot(int(r[2])-int(r[4]), int(r[3])-int(r[5])) / 10
+               for r in routes if r[0] in names and r[1] != "v")
+
+
+dp = usb_length("USBP", "DP")
+dm = usb_length("USBM", "DM")
+assert abs(dp - dm) < 0.10, (dp, dm)
+for name, x, y in [("USBP", 147, 307), ("USBM", 152, 286)]:
+    assert [name, "1", str(x), "426" if x == 147 else "438", str(x), str(y), "0.26"] in routes
+    vias = [(int(r[2]), int(r[3])) for r in routes if r[:2] == [name, "v"]]
+    assert len(vias) == 1
+    u, v = vias[0]
+    assert sum(hypot(u-int(r[2]), v-int(r[3])) <= 16
+               for r in routes if r[:2] == [G, "v"]) >= 2
+print(f"USB copper length difference {abs(dp-dm):.3f} mm")
+for ref in ("J3",):
+    pp = parts[ref].pads
+    assert all(q.x - p.x == 2.5 for p, q in zip(pp, pp[1:]))
+    assert all(p.dr == [1, 1] for p in pp)
+for ref in ("D7", "D8"):
+    assert parts[ref].size == (3.9, 7.0)
+assert parts["C12"].pads[0].x == 42.5 and pin("C12", 1) == M
+# All plated via drills generated by the router must clear exposed SMD pads.
+# Only the separate, explicitly capped thermal array may be in-pad.
+for n, layer, *row in routes:
+    x, y = [int(i) / 10 for i in row[:2]]
+    if layer == "v":
+        for a in parts.values():
+            for p in a.pads:
+                if not p.dr:
+                    assert (
+                        hypot(
+                            max(abs(x - p.x) - p.w / 2, 0),
+                            max(abs(y - p.y) - p.h / 2, 0),
+                        )
+                        >= VIA_DRILL / 2
+                    ), (a.ref, x, y)
+    if n != G and layer in ("1", "v"):
+        u, v = (x, y) if layer == "v" else [int(i) / 10 for i in row[2:4]]
+        radius = VIA_DIAMETER / 2 if layer == "v" else float(row[-1]) / 2
+        # Sample at most 0.05 mm apart, leaving one interval as margin.
+        steps = max(1, int(hypot(u - x, v - y) * 20) + 1)
+        for i in range(steps + 1):
+            X, Y = x + (u - x) * i / steps, y + (v - y) * i / steps
+            assert (
+                hypot(max(abs(X - 49) - 3.1, 0), max(abs(Y - 15) - 1.375, 0))
+                > radius + 0.05
+            ), (n, X, Y)
+# Drawing-based dimensions are checked independently of the library generator.
+import silk
+
+for a in parts.values():
+    if not a.ref.startswith(("H", "TP")):
+        labels = silk.back if a.side else silk.front
+        assert sum(text[0] == a.ref for text in labels) == 1, a.ref
+for i in range(1, 7):
+    sw = parts[f"SW{i}"].pads
+    assert all((p.w, p.h) == (1.45, 1.0) for p in sw)
+    assert round(sw[1].x - sw[0].x, 3) == 7.95
+    assert round(sw[2].y - sw[0].y, 3) == 4.5
+    led = parts[f"D{i}"].pads
+    assert round(led[0].x - led[1].x, 3) == 1.4
+    assert all((p.w, p.h) == (0.7, 0.7) for p in led)
+for ref, width, height, pitch in [
+    ("D7", 2.8, 2.4, 4.6), ("D8", 2.8, 2.4, 4.6),
+    ("F1", 1.78, 3.15, 5.23), ("L1", 2, 2.5, 5),
+]:
+    p, q = parts[ref].pads
+    assert (p.w, p.h) == (q.w, q.h) == (width, height)
+    assert round(hypot(p.x - q.x, p.y - q.y), 3) == pitch
+for ref, count in [("J1", 3), ("J2", 4)]:
+    slots = [p.dr for p in parts[ref].pads if p.dr and p.dr[0] != p.dr[1]]
+    assert len(slots) == count and all(max(s) >= 2 * min(s) for s in slots)
+print("A5.5 geometry, nets, motor, UART, J1 and panel checks passed")
