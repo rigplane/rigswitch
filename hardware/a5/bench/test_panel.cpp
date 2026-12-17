@@ -50,5 +50,5 @@ int main() {
   assert(panel.poll(bus, keys) && keys == 63);
   bus.reg[3] = 0xff;
   assert(!panel.poll(bus, keys));
-  std::puts("A5.4 panel masks, debounce, reset and bus failures passed");
+  std::puts("TCA9555 panel masks, debounce, reset and bus failures passed");
 }

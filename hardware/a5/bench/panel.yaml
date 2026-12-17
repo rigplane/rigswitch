@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-# RigSwitch A5.4 panel test only. Disconnect J3 before powering.
+# RigSwitch A5.6 panel test only. Disconnect J3 before powering.
 esphome:
-  name: rigswitch-a54-panel
+  name: rigswitch-a56-panel
   min_version: 2026.11.3
   includes: [panel.h]
 
 esp32:
-  board: esp32-c6-devkitc-1
+  board: esp32-c3-devkitm-1
   flash_size: 4MB
   toolchain: esp-idf
   framework:
@@ -18,8 +18,8 @@ logger:
 
 # GPIO0 (ENN) stays at the external pull-up. No STEP or driver outputs.
 i2c:
-  sda: GPIO22
-  scl: GPIO23
+  sda: GPIO4
+  scl: GPIO5
   frequency: 100kHz
   scan: false
 

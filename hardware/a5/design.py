@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.5. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.6. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
@@ -145,29 +145,23 @@ place(
 )
 c(1, 51.9, 30, rot=270, s=1)
 # Radio. The 3 x 3 ground matrix shares a single electrical function.
-esp = rows(14, 1.27, 8.75, 1.5, 0.9) + [
-    (x, y, 0.8, 0.8) for y in (-3.785, -2.535, -1.285) for x in (-2.755, -1.505, -0.255)
+esp = rows(9, 1.5, 8.75, 1.5, 0.9) + [
+    (x, y, 0.7, 0.7) for y in (-0.9, 0.2, 1.3) for x in (-0.14, 0.96, 2.06)
 ]
 place(
-    "U2",
-    "C6-WROOM-1-N4",
-    6034714,
-    27,
-    16.25,
-    0,
-    (19, 18.5),
-    esp,
-    "GND 3V3 RESET - - - - ENN STEP STRAP8 - - DM DP BOOT TMC_TX - TMC_RX DIAG SDA SCL - - UART_RX UART_TX - DIR GND"
+    "U2", "C3-WROOM-02-N4", 2934560, 27, 14, 0, (19, 13.8), esp,
+    "3V3 RESET SDA SCL TMC_RX TMC_TX STRAP8 BOOT GND DIAG UART_RX UART_TX DM DP DIR STRAP2 STEP ENN"
     + 9 * " GND",
-    "GND VCC EN IO4 IO5 IO6 IO7 IO0 IO1 IO8 IO10 IO11 IO12 IO13 IO9 IO18 IO19 IO20 IO21 IO22 IO23 NC IO15 RXD0 TXD0 IO3 IO2 GND"
+    "VCC EN IO4 IO5 IO6 IO7 IO8 IO9 GND IO10 RXD0 TXD0 IO18 IO19 IO3 IO2 IO1 IO0"
     + 9 * " EP",
 )
 c(2, 15.8, 9.2, rot=180)
-c(3, 15.8, 7.6, val="10u", rot=180)
+c(3, 15.8, 7.9, val="10u", rot=180)
 r(1, "10k", 15.8, 10.8, "RESET", V, 180)
 c(4, 15.8, 12.4, "RESET", val="1u", rot=180)
 r(2, "10k", 15.5, 20.1, "STRAP8", V, 180)
 r(3, "10k", 38.5, 24.4, "BOOT", V)
+r(4, "10k", 38.5, 12.1, "STRAP2", V)
 r(5, "4k7", 38.5, 18.8, "SDA", V)
 r(6, "4k7", 38.5, 17.2, "SCL", V)
 r(8, "1k", 38.5, 22.6, "TMC_TX", "TMC_RX")
@@ -186,21 +180,18 @@ for i, net in enumerate(["GND", "RESET", "BOOT", "3V3", "TMC_RX", "SCL", "SDA", 
 # Manufacturing probes, bare copper with mask openings, no paste.
 for index, (signal,x,y) in enumerate([("ENN",41.8,28.1),("STEP",39.3,28.1),(G,44.6,28.1),(M,7.8,28.5)],11):
     place(f"TP{index}", signal, 0, x,y,0,(1.5,1.5),[(0,0,1.4,1.4)],signal)
-# Motor IC. HTSSOP in horizontal orientation (pin one at lower left).
-tmc = [
-    (sg * (i - 6.5) * 0.65, sg * 2.9, 0.36, 1.6) for sg in (1, -1) for i in range(14)
-] + [(0, 0, 6.2, 2.75)]
+# QFN28, 90 degrees CCW, bottom left pin 1.
+tmc = (
+    [(i * 0.5, 2.5, 0.28, 0.9) for i in range(-3, 4)]
+    + [(2.5, -i * 0.5, 0.9, 0.28) for i in range(-3, 4)]
+    + [(-i * 0.5, -2.5, 0.28, 0.9) for i in range(-3, 4)]
+    + [(-2.5, i * 0.5, 0.9, 0.28) for i in range(-3, 4)]
+    + [(0, 0, 3.5, 3.5)]
+)
 place(
-    "U3",
-    "TMC2226-SA",
-    705366,
-    49,
-    15,
-    0,
-    (10, 7.5),
-    tmc,
-    "B1 RB VM B2 ENN GND CP0 CP1 VCP GND V5 GND - GND DIAG - GND TMC_RX 3V3 STEP VREF GND DIR GND A2 VM RA A1 GND",
-    "OB1 BRB VS OB2 ENN GND CPO CPI VCP SPREAD 5VOUT MS1 NC MS2 DIAG INDEX CLK PDN_UART VCC_IO STEP VREF GND DIR STDBY OA2 VS BRA OA1 EP",
+    "U3", "TMC2209-LA", 2150710, 49, 15, 0, (5.9, 5.9), tmc,
+    "B2 ENN GND CP0 CP1 VCP GND V5 GND GND DIAG - GND TMC_RX 3V3 STEP VREF GND DIR GND A2 VM RA A1 - B1 RB VM GND",
+    "OB2 ENN GND CPO CPI VCP SPREAD 5VOUT MS1 MS2 DIAG INDEX CLK PDN_UART VCC_IO STEP VREF GND DIR STDBY OA2 VS BRA OA1 NC OB1 BRB VS EP",
     90,
 )
 r(9, "0R10", 42.02, 9.62, "RA", G, 180)
@@ -216,7 +207,7 @@ r(11, "10k", 55.8, 15, "VREF", "V5", 270)
 r(12, "2k", 51.3, 8.8, "VREF", G, 90)
 r(13, "4k7", 43, 25.9, "ENN", V)
 c(12, 40.1, 17.9, M, val="100u35", rot=180, s=1)
-# Motor harness. No external permission harness on A5.5.
+# Motor harness. No external permission harness on A5.6.
 place(
     "J3", "XH-2.50-4P", 7429634, 48, 3.8, 1, (13, 6),
     [((i - 1.5) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(4)],
@@ -322,8 +313,8 @@ place(
     "USBP GND USBM USBM VBUS USBP",
     "IO1 GND IO2 IO2 VBUS IO1",
 )
-r(18, "22R", 16.6, 27.5, "DM", "USBM", 270)
-r(19, "22R", 19.7, 27.7, "DP", "USBP", 270)
+r(18, "22R", 19.7, 27.7, "DM", "USBM", 270)
+r(19, "22R", 16.6, 27.5, "DP", "USBP", 270)
 c(16, 8.9, 38.2, "VBUS", s=1)
 # Centre positive barrel, bottom. Third terminal is the unused switched contact.
 place(
@@ -376,9 +367,9 @@ assert outline[9][1] == outline[10][1] == 0
 slot = [(39.4, 0)]
 for x, a in [(38.4, 0), (15.6, pi / 2)]:
     for j in range(9):
-        slot.append((x + cos(a + j * pi / 16), 5.6 + sin(a + j * pi / 16)))
+        slot.append((x + cos(a + j * pi / 16), 6.0 + sin(a + j * pi / 16)))
 outline[10:10] = slot + [(14.6, 0)]
 
 
 # VIPPO. Require epoxy filled and copper capped holes at the factory.
-thermal_vias = [(49 + dx, 15 + dy) for dx in (-1.5, 0, 1.5) for dy in (-0.65, 0.65)]
+thermal_vias = [(49 + dx, 15 + dy) for dx in (-0.65, 0.65) for dy in (-0.65, 0.65)]

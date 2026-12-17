@@ -1,7 +1,7 @@
-# A5.5 release gates
+# A5.6 release gates
 
-- [x] Revise key patterns and component labels, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
-- [ ] Upload the A5.5 Gerbers, BOM and CPL. Match all 33 BOM groups and reimport the corrected placement file for both faces.
+- [x] Reroute C3, QFN bridge, USB and boot straps, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
+- [ ] Upload the A5.6 Gerbers, BOM and CPL. Match all 33 BOM groups and reimport the corrected placement file for both faces.
 - [x] Revise USB geometry and local return plane, expose UART0, check J1 slot and net mapping, add feed-forward compensation.
 - [ ] Confirm actual stack and USB impedance, jack direction with assembler, J3 keying and clearance with real plugs.
 - [ ] Compare every package and polarity with supplier drawings and JLC preview. Audit the RF cutout, USB pair and thermal paths.

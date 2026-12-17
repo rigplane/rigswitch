@@ -1,8 +1,8 @@
-# RigSwitch A5.5 controller
+# RigSwitch A5.6 controller
 
 **Engineering sample · 16 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected during bring-up.
 
-**A5.5 adds four test pads, a [two-screw board mount and test stand](fit/README.md) and a [motor-free ESPHome test](bench/README.md#station).** It keeps the A5.4 electrical interface and assembly files. Read the [fabrication review](DFM.md) and [motor drawings, cable map and current calculations](MOTORS.md). The 33 BOM lines cover 70 board placements. Motor, mating plugs, contacts and cables are separate purchases.
+**Cost study for the A55 mechanical kit.** U2 changes to ESP32-C3-WROOM-02-N4 and U3 to TMC2209-LA-T. R4 now pulls GPIO2 high. Use the new layout, BOM, placement list and C3 bench images together. The A55 [case and fixture](fit/README.md) are unchanged. See the [motor-free test](bench/README.md#station), [fabrication review](DFM.md) and [motor harness](MOTORS.md). The 33 BOM lines cover 71 placements. Motor, mating plugs, contacts and cables are separate purchases.
 
 Open [RigSwitch.kicad_pro](RigSwitch.kicad_pro) in KiCad 10. The schematic and board include project-local component definitions. They are board-specific, including pad numbering on the combined USB contacts. Use the supplied libraries when editing. The layout has no vendor STEP models.
 
@@ -19,10 +19,10 @@ All coordinates below use the top view, millimetres from the upper left, with Y 
 | Mounts | Ø3.5 NPTH, (8.5, 9.3), (8.5, 54.3), (62, 4.4), (62, 59.2) |
 | SW1–SW5 | x = 8, 20, 32, 44, 56 and y = 32.8. Unused positions are a firmware and overlay choice |
 | SW6 | CAL at (56, 49.8) |
-| D1–D6 | 5.7 mm below each key. Provide six light windows or light pipes in the **next lid**. Existing A5 lacks these windows. Confirm 7 mm overall switch height, actual actuator travel and finger access |
+| D1–D6 | 5.7 mm below each key. Check all six light windows in the A55 lid. Confirm 7 mm overall switch height, actual actuator travel and finger access |
 | U1 | Bottom, centred on shaft. Underside Z 44.8, magnet top Z 42.03, nominal gap about 1.02 mm with a 1.75 mm body. Check the actual diametrically magnetized 3.98 × 1.98 mm magnet, runout and field over full travel |
 | J1, J2 | Bottom, nominal nose x = −1, y = 19.8 and 44.85. USB shifted 0.05 mm from gauge centre. Test real plugs against recess depth |
-| U2 | Rear antenna over 24.8 × 6.6 mm edge cutout. Preserve the copper keepout. Nearby metal and side clearances fall short of the full 15 mm isolation target. Check antenna performance assembled |
+| U2 | Rear antenna over 24.8 × 7.0 mm edge cutout. Preserve the copper keepout. Nearby metal and side clearances fall short of the full 15 mm isolation target. Check antenna performance assembled |
 | J3 | Bottom, nominal 2.50 mm pitch per catalog despite the MPN. Verify drawing, mating direction, lead clearance, cable route and strain relief before ordering |
 
 The fit check used simplified envelopes for the A5 lid, posts, base and parts. It excludes cable bends, key tolerances, solder fillets and a moving gearbox. A5 is a common controller. The CX-5 adapter and its balance still need a physical test.
@@ -37,22 +37,22 @@ The fit check used simplified envelopes for the A5 lid, posts, base and parts. I
 * **Station interface** J4 and both external contact inputs have been removed. RigSwitch has no transmit detection, permit input or PTT control. The operator or station automation must ensure RF is off before and throughout movement, including settling. Verify the selected antenna before transmitting.
 * **Panel** [TCA9555](https://www.ti.com/lit/ds/symlink/tca9555.pdf) at 0x20. P00–P05 read active-low keys 1–5 and CAL. P10–P15 sink the corresponding red LEDs. Read [panel bring-up](bench/README.md) before powering U4. A5.2 used different commands at the same address. AS5600 at 0x36, DIR low, PGO open, no OTP programming. Check MD, ML and MH before accepting position. A board reading the shaft angle does not prove RF contact continuity.
 
-| ESP32-C6-WROOM-1-N4 GPIO | Use |
+| ESP32-C3-WROOM-02-N4 GPIO | Use |
 |---|---|
-| 0, 1, 2 | ENN, STEP, DIR |
-| 8, 9 | Strap high and BOOT |
-| 12, 13 | USB D−, D+ |
-| 16, 17 | UART0 TX to TP9, RX from TP8. GPIO3 and GPIO19 spare |
-| 18, 20, 21 | TX through 1k, RX on PDN_UART, DIAG |
-| 22, 23 | SDA, SCL |
+| 0, 1, 3 | ENN, STEP, DIR |
+| 2, 8, 9 | Pull-ups on all three boot straps. TP3 grounds GPIO9 for download |
+| 18, 19 | USB D−, D+ |
+| 21, 20 | UART0 TX to TP9, RX from TP8 |
+| 7, 6, 10 | TX through 1k, RX on PDN_UART, DIAG |
+| 4, 5 | SDA, SCL |
 
-A5 firmware must replace SPI with addressed TMC2226 single-wire UART (MS1/2 low, address 0), check CRC and IFCNT, configure current scaling and microsteps explicitly, and refuse motion without driver feedback. Implement debounce, the position map for each adapter, calibration confirmation and travel limits. Preserve disabled-by-default motion. Do not flash the prototype driver configuration.
+A5 firmware must replace SPI with addressed TMC2209 single-wire UART (MS1/2 low, address 0), check CRC and IFCNT, configure current scaling and microsteps explicitly, and refuse motion without driver feedback. Implement debounce, the position map for each adapter, calibration confirmation and travel limits. Preserve disabled-by-default motion. Do not flash the prototype driver configuration.
 
 ## Power and fabrication changes
 
 C7 is 22 nF / 50 V across CPO–CPI. C8 remains 100 nF from VCP to VM. C12 is 100 µF / 35 V with pad 1 positive. C22 and C23 add 10 µF / 50 V nominal by the bridge. Verify effective capacitance under bias. A 1.05 mm B.Cu supply trunk uses paired vias with short narrower local connections. Check VM transients at both VS pins and sense return error under load.
 
-U3 uses six 0.30 mm ground drills in the exposed pad with eight stencil apertures. **Specify epoxy-filled, planarized and copper-capped via-in-pad (VIPPO), four layers and ENIG.** Obtain explicit factory confirmation. Tenting alone cannot substitute for a filled and capped pad. Check stencil coverage, solder voiding and temperature on a sample. If this process is unavailable, redesign the thermal path before release.
+U3 uses four 0.30 mm ground drills in the exposed pad with nine stencil apertures. **Specify epoxy-filled, planarized and copper-capped via-in-pad (VIPPO), four layers and ENIG.** Obtain explicit factory confirmation. Tenting alone cannot substitute for a filled and capped pad. Check stencil coverage, solder voiding and temperature on a sample. If this process is unavailable, redesign the thermal path before release.
 
 ### Post-review drawing checks
 
@@ -69,13 +69,13 @@ U3 uses six 0.30 mm ground drills in the exposed pad with eight stencil aperture
 |---|---|
 | AS5600-ASOT C499458, 20 observed | Recheck before ordering. Allow for assembly attrition. The previous A5.4 preview matched 20 sensors. [AS5600-ASOM C79815](https://jlcpcb.com/partdetail/C79815) is another reel size, zero observed. [Infineon AS5600-ASOM-SOIC8](https://www.digikey.com/en/products/detail/infineon-technologies/AS5600-ASOM-SOIC8/29758430) is a procurement candidate. Confirm traceability and package before consignment. Both rely on the same sensor family |
 | TCA9555PWR C465732, 16264 | [TI PW package](https://www.ti.com/product/TCA9555). Do not substitute a PCF8575 or a bare TCA9535 without input pull-ups |
-| ESP32-C6-WROOM-1-N4 C6034714, 547 | Compare the N8 version only after checking module dimensions, flash configuration and approved antenna |
-| TMC2226-SA-T C705366, 7136 | Prefer the integrated UART driver to C328952 at 10. Compare the same HTSSOP device in tube packaging through [Mouser](https://www.mouser.com/en/ProductDetail/Analog-Devices-Maxim-Integrated/TMC2226-SA). TMC2209 is a different land pattern |
+| ESP32-C3-WROOM-02-N4 C2934560, 12962 | Verify antenna clearance, pad alignment, 4 MB flash and boot mode |
+| TMC2209-LA-T C2150710, 8514 | QFN28 with exposed ground. Verify pin 1 in preview and inspect the thermal joint on a sample |
 | SW1–SW6 C2837533, 199406 | Standard six millimetre SMT keys and discrete LEDs avoid the four remaining HOOYA illuminated keys. Qualify the exact pin pairs, travel and pad dimensions before accepting an alternative |
 
-Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.4 BOM, CPL and Gerbers together. Reimport A5.5 with its new Gerbers. Do not mix revisions. No parts have been reserved or ordered.
+Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.4 BOM, CPL and Gerbers together. Reimport A5.6 with its new Gerbers. Do not mix revisions. No parts have been reserved or ordered.
 
-1. Compare vendor drawings to the local footprints, especially pin 1, shell slots, connector pegs, HTSSOP EP, WROOM ground matrix and switch contact pairs. Check every rotation and bottom-side flip in JLC placement preview. Use the generated JLC-specific CPL. Direct KiCad placement exports omit the library corrections. Confirm the manual J1 orientation separately.
+1. Compare vendor drawings to the local footprints, especially pin 1, shell slots, connector pegs, QFN EP, WROOM ground matrix and switch contact pairs. Check every rotation and bottom-side flip in JLC placement preview. Use the generated JLC-specific CPL. Direct KiCad placement exports omit the library corrections. Confirm the manual J1 orientation separately.
 2. Review thermal conduction, USB routing, Wi-Fi clearance and motor return paths. Fit a physical gauge with plugs and the mating cable harness.
 3. With RF and motor disconnected, inspect power rails for shorts. Bring up on a current-limited 12 V supply. Measure 3V3, reset, VREF, ENN and USB. Confirm I²C identities, all six LEDs, keys and full magnetic travel.
 4. Scope ENN through programming, resets and brownouts. Check UART0 recovery separately from motor UART. Verify driver communication and current with the gearbox disconnected. Monitor heat, lost steps, RF noise and drift before testing detents. Commission each adapter separately.
@@ -91,6 +91,6 @@ python3 generate.py
 
 Generation overwrites the KiCad sources. Preserve manual edits before running it. The authoritative inputs are [design.py](design.py), [outline.json](outline.json), [silk.py](silk.py), [oshw.json](oshw.json) and [copper.txt](copper.txt). Copper rows use decimillimetre XY integers with layer 0 for top, 1 for bottom, v for through via and track width in millimetres. The generator adds planes, ground stitching, library footprints and the schematic. Reroute after changing placement. Verification alone does not regenerate the CAD sources. It refreshes assembly tables and writes review exports under build. The editable PCB needs a zone refill on first load.
 
-Reference drawings and data sheets are linked by component in the sourcing sheet. Also see [Espressif layout](https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html), [TMC2226](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2226_datasheet_rev1.09.pdf), [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf), [TCA9555](https://www.ti.com/lit/ds/symlink/tca9555.pdf) and [Kinghelm switch](https://www.kinghelm.net/productDetail/12240242).
+Reference drawings and data sheets are linked by component in the sourcing sheet. Also see [Espressif layout](https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html), [TMC2209](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_Datasheet_rev1.09.pdf), [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf), [TCA9555](https://www.ti.com/lit/ds/symlink/tca9555.pdf) and [Kinghelm switch](https://www.kinghelm.net/productDetail/12240242).
 
 Hardware source under [CERN-OHL-S-2.0](../../LICENSE).

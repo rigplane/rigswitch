@@ -1,6 +1,6 @@
-# RigSwitch A5.5 · drive and harness
+# RigSwitch A5.6 · drive and harness
 
-**Selected for the A5.5 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
+**Selected for the A5.6 prototype** · [StepperOnline 17HE08-1004S](https://files.omc-stepperonline.com/17HE08-1004S_Full_Datasheet.pdf). 23 mm body, 1 A per phase, nominal 3.6 Ω ±10% at 25 °C and 17 N·cm holding torque. See the current calculation below before energizing.
 
 ## Harnesses for the selected motor and board
 
@@ -34,7 +34,7 @@ Use a bipolar two-phase motor. The photo shows a six-position motor header witho
 
 **View from the shaft end, shaft pointing at the observer, connector at the bottom.** Count the six locations from left to right **in that drawing view only**. These are local position indices. Looking into the loose plug can mirror the order. Use J3 pad numbers, with pad 1 identified by the PCB, when terminating the other end.
 
-| Motor location | Drawing | J3 pad | A5.5 bridge output |
+| Motor location | Drawing | J3 pad | A5.6 bridge output |
 |---|---|---|---|
 | 1 | A | 3 | A1 |
 | 2 | vacant | — | — |
@@ -70,7 +70,7 @@ With 1.8° steps and the 3:1 reduction, one output step is 0.6°. At 1/8 microst
 
 The table multiplies rated holding torque by 3 and an assumed 70% gearbox efficiency. These are screening estimates at catalog excitation. Actual torque under acceleration and at reduced current will differ. With a 50 mm arm, multiply tangential pull in grams-force by 0.04903 to get N·cm. Measure peak breakaway in both directions for every detent without RF. Require measured available moving output torque at the intended current and speed to exceed twice the worst breakaway torque. Test both switches separately and confirm the CX-5 assembly stays stable.
 
-[TMC2226 current setting, section 9](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2226_datasheet_rev1.09.pdf). Nominal external sense 0.10 Ω, analog scaling enabled, VSENSE = 0, 5VOUT = 5 V, VREF = 5 × 2 / 12 = 0.833 V.
+[TMC2209 current setting, section 9](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_Datasheet_rev1.09.pdf). Nominal external sense 0.10 Ω, analog scaling enabled, VSENSE = 0, 5VOUT = 5 V, VREF = 5 × 2 / 12 = 0.833 V.
 
     Irms = (IRUN + 1)/32 × (0.325 / (0.10 + 0.020)) × (0.8333 / 2.5) / sqrt(2)
 

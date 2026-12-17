@@ -1,16 +1,16 @@
-# A5.5 engineering review
+# A5.6 engineering review
 
 16 December 2026 · **Prototype only.** KiCad passed the enabled rules. On A5.4 only, JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
 
 ## USB routing
 
-The main B.Cu section runs 11.9 mm at 0.26 mm width and 0.24 mm gap over a local ground region on In2.Cu. F.Cu references In1.Cu. The two signal transitions have nearby ground stitches. Total routed segment mismatch is 0.069 mm, excluding package delay. Check [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html).
+The main B.Cu section runs 11.9 mm at 0.26 mm width and 0.24 mm gap over a local ground region on In2.Cu. F.Cu references In1.Cu. The top pair after R18/R19 uses 0.20 mm traces with variable separation and a longer escape to the new module. Review this section separately. The two signal transitions have nearby ground stitches. Total routed segment mismatch is 0.024 mm, excluding package delay. Check [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html).
 
 [Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This gives 90.8 Ω differential on a uniform section. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. The A5.4 quote does not include controlled impedance. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
 
 ## UART0 recovery
 
-Power from J1 with the motor disconnected. Use a **3.3 V logic** USB-to-UART adapter with no VCC connection. Connect adapter TX to TP8 (GPIO17 RX), RX to TP9 (GPIO16 TX) and ground to TP10. Ground TP3 BOOT, pulse TP2 RESET low, then release BOOT. Verify ROM communication and reset to normal boot. TP5 marked MR belongs to the motor UART.
+Power from J1 with the motor disconnected. Use a **3.3 V logic** USB-to-UART adapter with no VCC connection. Connect adapter TX to TP8 (GPIO20 RX), RX to TP9 (GPIO21 TX) and ground to TP10. Ground TP3 BOOT, pulse TP2 RESET low, then release BOOT. Verify ROM communication and reset to normal boot. TP5 marked MR belongs to the motor UART.
 
 ## Regulator
 
@@ -22,7 +22,7 @@ R27/R28 = 100 kΩ / 22 kΩ, C28 = 47 pF C0G across R27. First-order divider zero
 
 ## RF and assembly
 - **RF coexistence.** The module antenna sits above a cutout. The enclosure cannot guarantee 15 mm clear space in every direction. Check with the lid, motor, actual coax cables and each metal switch. Consider relocating the module if necessary. Include receiver noise comparisons with logic off, idle, Wi-Fi active and motor moving. Test link loss with motion disabled.
-- Confirm J3 keying, clearance, manual solder and six U3 filled and capped thermal vias. Check actual actuator height and LED visibility.
+- Confirm J3 keying, clearance, manual solder and four U3 filled and capped thermal vias. Check actual actuator height and LED visibility.
 
 ## Why retain two sides
 

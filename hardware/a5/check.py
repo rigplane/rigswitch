@@ -37,7 +37,7 @@ def pin(ref, n):
 
 
 assert [pin("U1", i) for i in (1, 2, 4, 6, 7, 8)] == [V, V, G, "SDA", "SCL", G]
-assert [pin("U2", i) for i in (8, 9, 13, 14, 20, 21, 27)] == [
+assert [pin("U2", i) for i in (18, 17, 13, 14, 3, 4, 15)] == [
     "ENN",
     "STEP",
     "DM",
@@ -46,9 +46,27 @@ assert [pin("U2", i) for i in (8, 9, 13, 14, 20, 21, 27)] == [
     "SCL",
     "DIR",
 ]
-assert pin("U3", 5) == pin("U2", 8) == pin("R13", 1) == "ENN"
+assert pin("U3", 2) == pin("U2", 18) == pin("R13", 1) == "ENN"
 assert pin("R13", 2) == V and parts["R13"].val == "4k7"
 assert "J4" not in parts
+assert (parts["U2"].code, parts["U3"].code) == (2934560, 2150710)
+for n, r, name in [(16, 4, "STRAP2"), (7, 2, "STRAP8"), (8, 3, "BOOT")]:
+    ref = f"R{r}"
+    assert pin("U2", n) == pin(ref, 1) == name
+    assert pin(ref, 2) == V and parts[ref].val == "10k"
+assert pin("U2", 6) == pin("R8", 1) == "TMC_TX"
+assert pin("U2", 5) == pin("R8", 2) == pin("U3", 14) == "TMC_RX"
+assert pin("U2", 10) == pin("U3", 11) == "DIAG"
+assert all(pin("U2", i) == G for i in range(19, 28))
+assert [pin("U3", i) for i in range(1, 30)] == [
+    "B2", "ENN", G, "CP0", "CP1", "VCP", G, "V5", G, G, "DIAG", "", G,
+    "TMC_RX", V, "STEP", "VREF", G, "DIR", G, "A2", M, "RA", "A1", "", "B1", "RB", M, G
+]
+assert [(p.x, p.y) for p in parts["U3"].pads[::7]] == [
+    (47.5, 17.5), (51.5, 16.5), (50.5, 12.5), (46.5, 13.5), (49, 15)
+]
+assert all(abs(abs(x - 49) - .65) < 1e-6 and abs(abs(y - 15) - .65) < 1e-6
+           for x, y in thermal_vias)
 # PJ-102A drawing, sheet 2. Mirror the vendor top view for bottom placement.
 jack = parts["J1"]
 assert jack.side == 1 and jack.rot == 180
@@ -86,19 +104,19 @@ counts = Counter(p.net for a in parts.values() for p in a.pads if p.net)
 assert all(count >= 2 for count in counts.values()), counts
 assert counts["ENN"] == 4
 assert [pin(f"TP{i}",1) for i in range(11,15)] == ["ENN", "STEP", G, M]
-assert pin("TP11",1)==pin("U3",5) and pin("TP12",1)==pin("U3",20)
+assert pin("TP11",1)==pin("U3",2) and pin("TP12",1)==pin("U3",16)
 assert pin("TP14",1)==pin("D7",1)
-for n, tp, name in [(24, 8, "UART_RX"), (25, 9, "UART_TX")]:
+for n, tp, name in [(11, 8, "UART_RX"), (12, 9, "UART_TX")]:
     assert pin("U2", n) == pin(f"TP{tp}", 1) == name and counts[name] == 2
 assert pin("TP10", 1) == G and pin("TP5", 1) == "TMC_RX"
 assert parts["C7"].val == "22n" and parts["C7"].code == 77571
 assert parts["C8"].val == "100n"
-assert pin("U3", 29) == G and len(set(thermal_vias)) == 6
+assert pin("U3", 29) == G and len(set(thermal_vias)) == 4
 assert all(abs(x - 49) <= 1.5 and abs(y - 15) < 0.66 for x, y in thermal_vias)
 routes = [l.split() for l in Path("copper.txt").read_text().splitlines()]
 assert (VIA_DIAMETER, VIA_DRILL) == (0.60, 0.30)
-assert sum(row[1] == "v" for row in routes) + len(thermal_vias) == 183
-for phase in ["A1", "A2", "B1", "B2"]:
+assert sum(row[1] == "v" for row in routes) + len(thermal_vias) == 160
+for phase in ["A1", "A2", "B1", "B2", "RA", "RB", M]:
     assert min(float(r[-1]) for r in routes if r[0] == phase and r[1] != "v") >= 0.30
 assert sum(1 for r in routes if r[:2] == [M, "1"] and float(r[-1]) >= 1.05) >= 6
 assert sum(1 for r in routes if r[:2] == [M, "v"]) >= 6
@@ -112,7 +130,7 @@ def usb_length(*names):
 dp = usb_length("USBP", "DP")
 dm = usb_length("USBM", "DM")
 assert abs(dp - dm) < 0.10, (dp, dm)
-for name, x, y in [("USBP", 147, 307), ("USBM", 152, 286)]:
+for name, x, y in [("USBP", 147, 307), ("USBM", 152, 294)]:
     assert [name, "1", str(x), "426" if x == 147 else "438", str(x), str(y), "0.26"] in routes
     vias = [(int(r[2]), int(r[3])) for r in routes if r[:2] == [name, "v"]]
     assert len(vias) == 1
@@ -150,7 +168,7 @@ for n, layer, *row in routes:
         for i in range(steps + 1):
             X, Y = x + (u - x) * i / steps, y + (v - y) * i / steps
             assert (
-                hypot(max(abs(X - 49) - 3.1, 0), max(abs(Y - 15) - 1.375, 0))
+                hypot(max(abs(X - 49) - 1.75, 0), max(abs(Y - 15) - 1.75, 0))
                 > radius + 0.05
             ), (n, X, Y)
 # Drawing-based dimensions are checked independently of the library generator.
@@ -178,4 +196,4 @@ for ref, width, height, pitch in [
 for ref, count in [("J1", 3), ("J2", 4)]:
     slots = [p.dr for p in parts[ref].pads if p.dr and p.dr[0] != p.dr[1]]
     assert len(slots) == count and all(max(s) >= 2 * min(s) for s in slots)
-print("A5.5 geometry, nets, motor, UART, J1 and panel checks passed")
+print("A5.6 geometry, nets, motor, UART, J1 and panel checks passed")

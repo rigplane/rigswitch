@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-# RigSwitch A5.5 board fixture only. Disconnect J3 before powering.
+# RigSwitch A5.6 board fixture only. Disconnect J3 before powering.
 esphome:
-  name: rigswitch-a55-station
+  name: rigswitch-a56-station
   min_version: 2026.11.3
   includes: [panel.h, station.h]
 
 esp32:
-  board: esp32-c6-devkitc-1
+  board: esp32-c3-devkitm-1
   flash_size: 4MB
   toolchain: esp-idf
   framework:
@@ -18,8 +18,8 @@ logger:
 
 # GPIO0 (ENN) stays at the external pull-up. No STEP or driver outputs.
 i2c:
-  sda: GPIO22
-  scl: GPIO23
+  sda: GPIO4
+  scl: GPIO5
   frequency: 100kHz
   scan: false
 
@@ -37,12 +37,12 @@ output:
     pin: GPIO1
   - platform: gpio
     id: dir_idle
-    pin: GPIO2
+    pin: GPIO3
 
 uart:
   id: motor_link
-  tx_pin: GPIO18
-  rx_pin: GPIO20
+  tx_pin: GPIO7
+  rx_pin: GPIO6
   baud_rate: 115200
   rx_full_threshold: 1
 
@@ -51,19 +51,19 @@ interval:
     then:
       - lambda: |-
           static rigswitch_a54::Panel panel;
-          static rs55::Driver driver;
-          static rs55::Cycle cycle;
+          static rs56::Driver driver;
+          static rs56::Cycle cycle;
           static int last = -2, prev = -1;
           static uint32_t stamp = 0;
           const uint32_t now = millis();
           uint8_t bits = 0;
           int key = panel.poll(*id(panel_u4), bits) ? bits : -1;
-          int angle = rs55::shaft(*id(encoder_u1));
+          int angle = rs56::shaft(*id(encoder_u1));
           bool link = driver.tick(*id(motor_link), now) && driver.reads() >= 3;
           bool ok = cycle.update(link, key, angle);
           int result = ok ? 1 : 0;
           if (key != last || result != prev || now - stamp >= 500) {
-            ESP_LOGI("rs55", "RS55 t=%u link=%d key=%d angle=%d released=%d travel=%d electrical=%d",
+            ESP_LOGI("rs56", "RS56 t=%u link=%d key=%d angle=%d released=%d travel=%d electrical=%d",
                      unsigned(now), int(link), key, angle, cycle.phase, cycle.travel, result);
             stamp = now;
             last = key;

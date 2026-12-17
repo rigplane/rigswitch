@@ -10,7 +10,7 @@ from collections import defaultdict
 # A changed LCSC part, orientation or mounting side requires another preview.
 jlc_offsets = {
     499458: -90,   # AS5600
-    705366: -90,   # TMC2226
+    2150710: -90,   # TMC2209
     465732: -90,  # TCA9555
     311983: -90,   # TPS54302
     7519: -90,     # USBLC6
@@ -38,8 +38,8 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
         a = group[0]
         package = {
             "U1": "SOIC8",
-            "U2": "WROOM-1",
-            "U3": "HTSSOP28-EP",
+            "U2": "WROOM-02",
+            "U3": "QFN28-EP",
             "U4": "TSSOP24",
             "U5": "SOT23-6",
             "U6": "SOT23-6",
@@ -61,8 +61,8 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
         }.get(a.ref, "6x6-SMD" if a.ref.startswith("SW") else "0603")
         bom.writerow([data["MPN"], ",".join(t.ref for t in group), package, key])
         for t in group:
-            # JLC locates C6034714 by the pin-row datum. Its preview already
-            # offsets the WROOM body toward the antenna by about 3.05 mm.
+            # Pin-row datum for U2. Verify both new library origins and
+            # pin-one orientation at JLC before ordering.
             side = "Bottom" if t.side else "Top"
             angle = (t.rot + jlc_offsets.get(t.code, 0)) % 360
             pos.writerow([t.ref, f"{t.x:.3f}mm", f"{63.6 - t.y:.3f}mm", side, angle])
@@ -92,7 +92,7 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
     assert expected.items() <= angles.items(), "Repeat JLC placement review"
     module = next(r for r in positions if r["Designator"] == "U2")
     assert (module["Mid X"], module["Mid Y"], module["Layer"]) == (
-        "27.000mm", "47.350mm", "Top"
+        "27.000mm", "49.600mm", "Top"
     )
     assert (
         sorted(refs)
@@ -108,7 +108,7 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
 
 with open("drawings.csv") as f:
     index = list(csv.DictReader(f))
-    assert len(index) == len(buy) == 33 and len(positions) == 70
+    assert len(index) == len(buy) == 33 and len(positions) == 71
     assert {r["LCSC"] for r in index} == set(buy)
     for row in index:
         key = row["LCSC"]

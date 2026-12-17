@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.5 fit samples. Coordinates in mm. Writes no G-code."""
+"""RigSwitch A5.6 fit samples. Coordinates in mm. Writes no G-code."""
 import sys, argparse, math
 from pathlib import Path
 import numpy as np
@@ -85,9 +85,9 @@ def bodies(z):
         elif a.ref.startswith('SW'):
             s=box(x-3,x+3,y-3,y+3,z+1.6,z+5.5)+pin(x,y,z+5.5,z+8.6,3.6)
         else:
-            height={'C12':8,'U1':1.75,'U2':3.2,'J3':7,'L1':3.2,'D7':2.5,'D8':2.5}.get(a.ref,1.8)
+            height={'C12':8,'U1':1.75,'U2':3.2,'U3':1.0,'J3':7,'L1':3.2,'D7':2.5,'D8':2.5}.get(a.ref,1.8)
             bot=z-height if a.side else z+1.6
-            s=box(x-w,x+w,y-d,y+(15.6 if a.ref=='U2' else d),bot,bot+height)
+            s=box(x-w,x+w,y-d,y+(13.1 if a.ref=='U2' else d),bot,bot+height)
         yield a.ref,s
 
 def clear(a,b,what):
@@ -122,7 +122,7 @@ def verify(dest):
         chk=trimesh.load(out)
         assert chk.is_volume and len(chk.split())==1, name
         print(name,chk.extents.round(3),round(chk.volume))
-    print('PCB, 70 fitted envelopes, housing and test stand passed. Nominal sensor gap 1.02 mm.')
+    print('PCB, 71 fitted envelopes, housing and test stand passed. Nominal sensor gap 1.02 mm.')
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()

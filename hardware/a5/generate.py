@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.5") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.6") (date "2026-12-16"))'
 
 
 def fp(a):
@@ -78,8 +78,8 @@ def fp(a):
     )
     w, h = [i / 2 for i in a.size]
     if ref == "U2":
-        h1 = 15.8
-        h = 9.7
+        h1 = 13.1
+        h = 6.9
     else:
         h1 = h
     for l, d in [("Fab", 0), ("CrtYd", 0.25 if ref == "U2" else 0.06)]:
@@ -110,9 +110,9 @@ def fp(a):
         pn = "" if mech else p.num
         st += f'\n(pad "{pn}" {typ} {shape} (at {xy(p.x - a.x, p.y - a.y)}) (size {xy(p.w, p.h)}) {drill} (layers {ls}) {net(p.net)})'
     if ref == "U3":
-        for x in [-2.25, -0.75, 0.75, 2.25]:
-            for y in [-0.65, 0.65]:
-                st += f'(pad "" smd rect (at {x} {y}) (size 1.18 1) (layers "F.Paste"))'
+        for x in [-1.26, 0, 1.26]:
+            for y in [-1.26, 0, 1.26]:
+                st += f'(pad "" smd rect (at {x} {y}) (size 0.87 0.87) (layers "F.Paste"))'
     savefp(a, st + ")")
     return st + ")"
 
@@ -210,8 +210,8 @@ def pcb():
             ]
         )
     st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
-    st += silk(26, 31.8, "RIGSWITCH  A5.5", 1, 1)
-    st += silk(27.8, 57, "RIGSWITCH   /   A5.5", 1.32)
+    st += silk(26, 31.8, "RIGSWITCH  A5.6", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.6", 1.32)
     st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
     st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
     # On the bottom view the negative-X edge is on the right.
@@ -226,8 +226,8 @@ def pcb():
     for i, t in enumerate(["G", "RST", "BT", "3V", "MR", "CL", "DA", "RX", "TX", "G"]):
         st += silk(15 + 3 * i, 62.45, t)
     for x, y, b in [
-        (17.5, 7.14, 0),
-        (43.85, 18, 0),
+        (19.45, 8.0, 0),
+        (46.75, 17.7, 0),
         (49.7, 29.15, 1),
         (36.35, 36.4, 1),
         (24.65, 49.1, 0),
@@ -426,7 +426,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.5      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.6      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,
@@ -458,8 +458,8 @@ def schematic():
     block(
         1,
         0,
-        "02    ESP32-C6   /   boot and radio",
-        ["U2 C2 C3", "R1 C4 R2 R3", "R5 R6 R8"],
+        "02    ESP32-C3   /   boot and radio",
+        ["U2 C2 C3", "R1 C4 R2 R3 R4", "R5 R6 R8"],
     )
     block(
         2,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Read one fresh RS55 cycle from stdin. Emit a digital bench record only."""
+"""Read one fresh RS56 cycle from stdin. Emit a digital bench record only."""
 import argparse
 import datetime
 import json
@@ -7,7 +7,7 @@ import re
 import sys
 import time
 
-ROW = re.compile(r'RS55 t=(\d+) link=(\d+) key=(-?\d+) angle=(-?\d+) released=(\d+) travel=(\d+) electrical=(\d+)\b')
+ROW = re.compile(r'RS56 t=(\d+) link=(\d+) key=(-?\d+) angle=(-?\d+) released=(\d+) travel=(\d+) electrical=(\d+)\b')
 
 
 def verify(lines):
@@ -15,7 +15,7 @@ def verify(lines):
     phase = consecutive = 0
     down = False
     for line in lines:
-        if 'RS55 t=' not in line:
+        if 'RS56 t=' not in line:
             continue
         m = ROW.search(line)
         if not m:
@@ -55,7 +55,7 @@ if __name__ == '__main__':
         record = verify(sys.stdin)
     except ValueError as exc:
         record = dict(digital_pass=False, reason=str(exc))
-    record.update(unit=args.unit, revision="A5.5", elapsed_s=round(time.monotonic()-started, 2),
+    record.update(unit=args.unit, revision="A5.6", elapsed_s=round(time.monotonic()-started, 2),
                   recorded_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
     print(json.dumps(record))
     sys.exit(0 if record["digital_pass"] else 1)

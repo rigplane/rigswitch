@@ -1,19 +1,12 @@
-# RigSwitch A5.5 · fabrication review
+# RigSwitch A5.6 · fabrication review
 
 16 December 2026 · **Prototype hold**. Four layers, 1.6 mm FR-4, 1 oz outer copper, green mask, white silk, ENIG. Request planar epoxy fill and copper capping for via-in-pad. Quote 5, 10 or 20 single boards with double-sided standard assembly. Include manual insertion and soldering for J1 and J3 exactly once. No production release.
 
-## A5.5 changes
+## Cost changes
 
-The BOM, CPL, THT, outline and four-hole board pattern are unchanged from A5.4. TP11–TP14 are exposed top copper, 1.4 mm square, with no stencil aperture. The short top 3V3 link near R13 was removed to make room. Both vias retain their plane connection. See [probe coordinates](bench/README.md#station). Recheck access with the actual probes.
+U2 and U3 use different packages and pin assignments. R4 now provides a GPIO2 pull-up. The pilot has 59 top and 12 bottom placements, including two manual connectors. Original probe coordinates, port locations and mounting holes are preserved. The antenna notch is 0.4 mm deeper. Use the [station](bench/README.md#station) with J3 unplugged.
 
-Keep the two-sided layout for the pilot. Top-mounted U1 would put the magnet beyond the present working gap. Moving J1 to the top exceeds the space under the lid. Putting the panel on the bottom would require a new user interface. Moving to ESP32-C3 changes pin assignment, boot straps and USB routing. Revisit after measuring first-article costs and timing.
-
-## A5.4 changes since A5.3
-
-- 177 ordinary vias plus six thermal vias. Same outline, stack requirements and TCA9555 panel.
-- J4, both external input channels, their logic and R4 removed. C28 added. GPIO0 now drives ENN directly with R13 pulling it high. Only J3 needs an internal cable.
-- R27/R28 now 100 kΩ / 22 kΩ with a 47 pF feed-forward capacitor. Service UART0 is accessible independently of USB and motor UART.
-- 58 top and 12 bottom parts. Two of the 70 parts require manual insertion. See [engineering review](REVIEW.md).
+Two-sided assembly keeps U1 near the magnet and the keys on top. A two-layer conversion needs a new return path and USB stack design. Four filled and capped holes under U3 replace six. Reducing hole count does not eliminate the special process. Compare like-for-like factory quotes including setup, stencil, manual insertion, extra parts and availability before choosing a build.
 
 ## Geometry and panel yield
 
@@ -40,36 +33,28 @@ These are geometric estimates excluding rails, extra connector clearance, toolin
 | J1 | PJ-102A, bottom face. Tip to return 6, switch offset 3 × 4.7. Three 1 × 2 plated slots lengthened from 1.6 for 2:1 ratio. Confirm fit and solder fill |
 | J2 | C165948. Shell spans 8.65 × 4.18. Two slots each 0.75 × 1.70 and 0.75 × 1.50. Peg bores Ø0.65 on 5.8 centres versus nominal Ø0.60 and 5.78. Test fit including shell protrusion |
 | J3, C12 | See [mating dimensions](README.md#post-review-drawing-checks). Check actual key direction, finished drill size and capacitor polarity |
-| U2 | C6034714. Pitch 1.27, row span 17.5, 1.5 × 0.9 lands, 3 × 3 ground matrix at 1.25 pitch. The surrounding assembly lacks a full 15 mm antenna clearance. Test RF performance |
-| U3 | C705366. 0.65 pitch, 6.2 × 2.75 thermal pad. Eight 1.18 × 1 paste windows cover 55.4%. Six thermal vias under the exposed pad require VIPPO. Inspect a soldered sample |
+| U2 | C2934560. Pitch 1.50, row span 17.5, 1.5 × 0.9 lands per Espressif Fig. 11-1. Nine 0.7 square ground lands at 1.10 pitch share one electrical terminal. Check antenna clearance and RF performance |
+| U3 | C2150710. QFN 5 × 5, 0.50 pitch, 0.28 × 0.90 rectangular lands and 3.5 square thermal pad. Nine 0.87 square paste windows cover 55.6%. Inspect voids and confirm VIPPO |
 
 ## Local verification and limits
 
 - KiCad 10.0.9 ERC, DRC, schematic parity, connectivity and reloaded filled-board checks passed under project settings. Review ignored items in the reports. The project does not supply full component courtyards or vendor STEP models.
-- 183 via drills Ø0.30 in Ø0.60 pads. Four round plated component holes and seven plated slots. Six non-plated holes, including four mounting holes Ø3.5. Minimum nominal edge separations via/via 0.371, via/component 0.561, component/component 0.725.
-- Gerber geometry estimate, front/back respectively. Minimum mask web 0.290/0.175. Ink to mask opening 0.1693/0.2657. Confirm factory clipping. The bottom bears the RigPlane mark and KiCad community OSHW symbol. No certification is claimed.
+- 160 via drills Ø0.30 in Ø0.60 pads. Four round plated component holes and seven plated slots. Six non-plated holes, including four mounting holes Ø3.5.
+- Gerber geometry estimate, front/back respectively. Minimum mask web 0.220/0.175. Ink to mask opening 0.1707/0.2657. Confirm factory clipping. The bottom bears the RigPlane mark and KiCad community OSHW symbol. No certification is claimed.
 - Before release inspect every rotation, first pin, polarity, connector and underside flip in JLCPCB. Confirm actual parts, lead times and manual assembly. Finish USB signal integrity, RF, thermal and mechanical qualification. See [release gates](TODO.md).
 
 ## JLC placement review
 
-A5.5 has not been uploaded for preview. The following history applies to A5.4 only. On 2026-12-16 the Standard two-sided preview matched 33 BOM lines and 70 placements. All three trial quantities matched the same parts. The preview does not reserve stock or constitute assembly sign-off.
+A5.6 awaits a fresh preview of all 33 groups. Earlier JLC matching was for A5.4. Check both sides with this revision's complete file set. Angles below use the JLC-specific CPL, provisionally aligned to the library pad centres.
 
-**A5.4.** U4 is now TCA9555PWR C465732. The PW package has 0.65 mm pitch, with 12 lands per row. Pin 1 appears at the upper left in the bottom preview. Generate the JLC file with [assembly.py](assembly.py) and review both sides on each import. Angles are the numbers in the CSV, including bottom-side components.
-
-| References | Corrected CPL | Visual check |
+| Part | X, Y in mm from lower left and angle | Check |
 |---|---|---|
-| U1, U4, U5, U6 | 270° | Lead rows follow pads, pin 1 at upper left as viewed from mounting side |
-| U3 | 0° | HTSSOP rows horizontal, first pin lower left |
-| J1 | 180° | Marker only. Check the [mirrored mounting pattern](REVIEW.md#j1-orientation) and request explicit confirmation |
-| D1–D6 | 0° | Cathode at left, toward K |
-| C12 | 0° | Positive pad at left when looking from below |
-| J2 | 90° | Opening faces the board edge, terminals face inward |
-| U2 | X 27.000, Y 47.350, 0° | Pin-row datum. The earlier body-centre correction double-counted the antenna offset in the preview |
-
-The five-board preview was reviewed on both faces. Batches of 10 and 20 matched the same 33 codes. **J1 (PJ-102A) showed a marker only.** For bottom manual assembly the opening must face out toward the same edge as J2. Check tip, sleeve and switched terminal against all three slots. Verify the harness keys and plug clearance on J3 before release. The visual preview cannot establish paste coverage, actual pin tolerances or enclosure fit.
-
-Reviewed CPL SHA-256 `b8325940eab580fd04d7c402fad90eca7ff8af80ebe409f53810a1a9b6d29c0a`.
+| U2 top | 27.000, 49.600 at 0° | Pin-row centre. Pin 1 upper left, antenna above cutout. Verify body offset and all nine ground lands |
+| U3 top | 49.000, 48.600 at 0° | Pin 1 lower left, pin 8 lower right, EP centred |
+| J1 bottom | 6.200, 43.800 at 180° | Ask manual assembly to confirm opening toward USB edge |
+| J2 bottom | 4.100, 18.750 at 90° | Check shell stakes and orientation |
+| J3 bottom | 48.000, 59.800 at 180° | Verify keyed mate against the cable |
 
 ## USB identity
 
-The [ESP32-C6 USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/release-v6.1/esp32c6/api-guides/usb-serial-jtag-console.html) is fixed-function. Its [VID:PID](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_device_const_COM.html) is 303A:1001, shared with other devices. Use serial number and a RigSwitch application handshake to identify the product. No custom USB PID is needed for A5.5. Reconsider if a later revision uses programmable USB.
+The [ESP32-C3 USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/usb-serial-jtag-console.html) is fixed-function. Its [VID:PID](https://docs.espressif.com/projects/esp-iot-solution/en/latest/usb/usb_overview/usb_device_const_COM.html) is 303A:1001, shared with other devices. Use serial number and a RigSwitch application handshake to identify the product. No custom USB PID is needed for A5.6. Reconsider if a later revision uses programmable USB.
