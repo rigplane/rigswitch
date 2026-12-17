@@ -18,7 +18,26 @@ R27/R28 = 100 kΩ / 22 kΩ, C28 = 47 pF C0G across R27. First-order divider zero
 
 ## J1 orientation
 
-[XUNPU DC-005-A200](https://datasheet.lcsc.com/datasheet/pdf/0f7696801952c83720863317845467ef.pdf?productCode=C720557). Bottom entry facing out at x = −1 mm, pointing right in the mirrored bottom preview. The intended centre contact (drawing 4, board 1) at (12.8, 19.8) feeds F1. Pin 2 at (6.6, 19.8) is assigned to ground. Pin 3 at (10.1, 15.1) is unused. Slots 0.8 × 3, 0.8 × 3 and 3 × 0.8 mm. **Before fabrication** check contact numbers, sleeve and switch continuity on a loose sample or obtain factory confirmation with a 5.5 × 2.1 plug inserted and removed. The preview checks orientation only. Check polarity and ground again before first power.
+[XUNPU DC-005-A200 drawing](https://datasheet.lcsc.com/datasheet/pdf/0f7696801952c83720863317845467ef.pdf?productCode=C720557) and [EasyEDA C720557 symbol and footprint](https://easyeda.com/api/products/C720557/components?version=6.4.19.5) checked against the A5.7 copper and plated drill file. The jack sits on the bottom. Its opening faces the USB edge, to the right in a mirrored bottom view. Coordinates below use the board top view, x right and y down. Dimensions are in mm.
+
+| XUNPU circuit terminal | EasyEDA and KiCad pad | Centre (x, y) | Function with plug inserted |
+|---|---|---|---|
+| 4 | 1 | 12.8, 19.8 | Centre positive, RAW to F1 then D7 |
+| 2 | 2 | 6.6, 19.8 | Sleeve to GND |
+| 3 | 3 | 10.1, 15.1 | Normally closed sleeve switch, isolated on PCB |
+
+The centre pin is callout 5 in the mechanical parts list. Its electrical termination is 4. The two numbers describe different features. The recommended layout gives 13.80, 7.60 and 11.10 from the mouth at x = −1. The side contact is offset 4.70 toward the top on this face. Slots measure 0.8 × 3, 0.8 × 3 and 3 × 0.8. With pad 2 as reference, the library centre offsets differ from the drawing by at most 0.05 per axis. The board follows the manufacturer's recommended pattern. Verify post-plating slot clearance on the first sample.
+
+Before powering, use a disconnected 5.5 × 2.1 plug with accessible leads and check continuity on the loose part. Without the plug, 2 and 3 should be closed. With it inserted, 2 and 3 should open. Check sleeve to 2, centre to 1, and isolation of centre from sleeve. On the unpowered assembly recheck sleeve to board ground and centre to the input side of F1. Hold a failed sample for review.
+
+## Assembly sequence
+
+Requested sequence for the factory, pending written acceptance. The placement file alone cannot enforce oven order.
+
+1. Reflow the nine bottom SMT placements first. Leave C12, J1 and J3 out.
+2. Reflow all 59 top placements second. Fit U2 in this pass only. [ESP32-C3-WROOM-02 datasheet, section 12.3](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf#page=39) specifies a single reflow for the module. Confirm the specified 235–250 °C peak with the assembler. Avoid a further oven cycle.
+3. Insert and hand solder the three bottom through-hole parts after both SMT passes. Inspect the barrel opening, J3 key, C12 positive to VM, lead trim and solder fill.
+4. Confirm the process order on the assembly traveler before authorizing a build. If the factory proposes a different sequence, verify U2 exposure and the manual parts again.
 
 ## RF and assembly
 - **RF coexistence.** The module antenna sits above a cutout. The enclosure cannot guarantee 15 mm clear space in every direction. Check with the lid, motor, actual coax cables and each metal switch. Consider relocating the module if necessary. Include receiver noise comparisons with logic off, idle, Wi-Fi active and motor moving. Test link loss with motion disabled.

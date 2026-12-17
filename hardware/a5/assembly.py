@@ -79,7 +79,7 @@ with open("BOM.csv", "w") as f, open("CPL.csv", "w") as g, open("THT.csv", "w") 
                         data["MPN"],
                         key,
                         side,
-                        "JLC manual assembly or fit after reflow",
+                        "Hand solder after both SMT passes",
                     ]
                 )
 print(len(buy), "lines,", sum(map(len, buy.values())), "placements")
@@ -108,7 +108,14 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
         == sorted(placed)
         == sorted(a.ref for a in parts.values() if a.code)
     )
-    assert sorted(row["Designator"] for row in csv.DictReader(h)) == ["C12", "J1", "J3"]
+    hand = list(csv.DictReader(h))
+    assert sorted(row["Designator"] for row in hand) == ["C12", "J1", "J3"]
+    assert all(row["Side"] == "Bottom" for row in hand)
+    bottom = {row["Designator"] for row in positions if row["Layer"] == "Bottom"}
+    assert bottom - {row["Designator"] for row in hand} == {
+        "U1", "U4", "U6", "J2", "C1", "C15", "C16", "R16", "R17"
+    }
+    assert sum(row["Layer"] == "Top" for row in positions) == 59
     for row in bom_rows:
         for name in row["Designator"].split(","):
             assert row["LCSC Part #"] == "C" + str(parts[name].code)

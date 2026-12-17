@@ -2,7 +2,8 @@
 
 - [x] Reroute C3, QFN bridge, USB and boot straps, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
 - [x] Match 33 BOM groups for five boards and reimport the corrected A5.7 CPL at JLCPCB.
-- [ ] Confirm U2 sees one reflow only. Hand solder C12 and both headers after SMT. Verify J1 with a plug and verify C12 polarity.
+- [x] Cross-check J1 terminals against the XUNPU drawing, library symbol and plated slots. See [pin mapping](REVIEW.md#j1-orientation).
+- [ ] Obtain factory confirmation of the [assembly sequence](REVIEW.md#assembly-sequence). Verify J1 with a plug and verify C12 polarity on a sample.
 - [x] Revise USB geometry and local return plane, expose UART0, check J1 slot and net mapping, add feed-forward compensation.
 - [ ] Confirm actual stack and USB impedance, jack direction with assembler, J3 keying and clearance with real plugs.
 - [ ] Compare every package and polarity with supplier drawings and JLC preview. Audit the RF cutout, USB pair and thermal paths.

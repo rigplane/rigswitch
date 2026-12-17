@@ -74,7 +74,10 @@ assert [(p.name, p.net, p.x, p.y) for p in jack.pads] == [
     ("TIP", "RAW", 12.8, 19.8), ("SLEEVE", G, 6.6, 19.8), ("NC", "", 10.1, 15.1)
 ]
 assert [p.dr for p in jack.pads] == [[0.8, 3], [0.8, 3], [3, 0.8]]
-assert round(jack.pads[0].x - 13.8, 2) == -1
+# Contact 4 on the supplier circuit is project pad 1. Bottom reflects Y.
+assert [(round(p.x + 1, 2), round(19.8 - p.y, 2)) for p in jack.pads] == [
+    (13.80, 0), (7.60, 0), (11.10, 4.70)
+]
 assert pin("F1", 1) == "RAW" and pin("F1", 2) == pin("D7", 2) == "FUSED"
 assert pin("D7", 1) == M
 assert [pin("J3", i) for i in range(1, 5)] == ["B1", "B2", "A1", "A2"]
