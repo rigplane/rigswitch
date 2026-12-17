@@ -203,4 +203,26 @@ for ref, width, height, pitch in [
 for ref, count in [("J1", 3), ("J2", 4)]:
     slots = [p.dr for p in parts[ref].pads if p.dr and p.dr[0] != p.dr[1]]
     assert len(slots) == count and all(max(s) >= 2 * min(s) for s in slots)
-print("A5.7 geometry, nets, motor, UART, J1 and panel checks passed")
+# C165948, TYPE-C-31-M-12. Datum is the peg axis, x grows into the PCB.
+j = parts["J2"]
+assert (j.code, j.side, j.rot) == (165948, 1, 270)
+lands, stakes, pegs = j.pads[:12], j.pads[12:16], j.pads[16:]
+assert [p.name for p in lands] == "A1B12 A4B9 B8 A5 B7 A6 A7 B6 A8 B5 B4A9 B1A12".split()
+assert [p.net for p in lands] == [G,"VBUS","","CC1","USBM","USBP","USBM","USBP","","CC2","VBUS",G]
+assert len(pegs)==2 and all(p.dr == [.65,.65] and p.x==5.306 for p in pegs)
+datum = pegs[0].x
+assert all(round(abs(p.y-j.y),3)==2.9 for p in pegs)
+assert round((.65-.50)/2 - abs(5.80-5.78)/2,3)==.065
+assert {round(p.x-datum,3) for p in stakes}=={.50,-3.68}
+assert all(round(abs(p.y-j.y),3)==4.325 and p.net==G for p in stakes)
+assert [p.dr for p in stakes]==[[1.7,.75],[1.5,.75]]*2
+# Tail root at 7.35 - 6.28, free end 0.40 +/-0.10 beyond root.
+# Both nominal longitudinal extremes fit, even with a 0.10 mm relative shift.
+for p, off in zip(lands,[3.2,2.4,1.75,1.25,.75,.25,-.25,-.75,-1.25,-1.75,-2.4,-3.2]):
+    assert round(p.y-j.y,3)==off
+    assert p.h==(.6 if abs(off)>2 else .3) and p.w==1.3
+    assert round(p.x-datum,3)==1.268
+    assert p.x-p.w/2 < datum+7.35-6.28-.10
+    assert p.x+p.w/2 > datum+7.35-6.28+.50+.10
+assert round(6.28-datum,3)==.974
+print("A5.7 geometry, nets, motor, UART, J1, J2 and panel checks passed")

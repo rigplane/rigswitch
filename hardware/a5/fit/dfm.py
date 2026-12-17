@@ -94,8 +94,25 @@ def clear(a,b,what):
     overlap=(a^b).volume()
     assert overlap<.0001,(what,overlap)
 
+def check_usb(base,lid):
+    # C165948. Plug body can advance to the mouth, even off axis.
+    j=parts['J2']
+    front=j.pads[16].x-46-6.28
+    cy=31.8-j.y
+    cz=p.B-3.26/2
+    assert abs(front+46.974)<.001
+    # A conservative rectangular prism with rounded edges includes every
+    # translation of the 12.4 x 6.5 R1.5 gauge by +/-0.4 mm on either axis.
+    body=p.xrect(-75,front+.30,cy,cz,13.2,7.3,1.5)
+    tip=p.xrect(-75,front+6.6,cy,cz,9.3,3.4,1.2)
+    for name,solid in [('lid',lid),('base',base)]:
+        clear(body,solid,('USB plug overmould',name))
+        clear(tip,solid,('USB plug shell',name))
+    print('USB full depth through wall, mouth x',round(front,3))
+
 def verify(dest):
     base,lid=housing()
+    check_usb(base,lid)
     retention.check_motion(base,lid)
     stand,wheel=fixture()
     clear(stand,wheel,'bearing')

@@ -2,6 +2,20 @@
 
 16 December 2026 · **Prototype hold**. Four layers, 1.6 mm FR-4, 1 oz outer copper, green mask, white silk, ENIG. Request planar epoxy fill and copper capping for via-in-pad. Quote 5, 50 or 100 single boards with double-sided standard assembly. Include manual insertion and soldering for J1, J3 and C12 exactly once. No production release.
 
+## R2 review
+
+**J2 and lid.** The [C165948 drawing](https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948) places the peg line 6.28 mm from the mouth. The board places that line 5.306 mm from the edge, so the mouth projects 0.974 mm. The drawing's 5.79 mm PCB recommendation would give 0.49 mm. The extra 0.484 mm moves the whole footprint towards the cable. The shell slots retain the 8.65 by 4.18 mm spacing. There is 0.065 mm nominal radial peg clearance after accounting for pitch difference. Check actual tolerances.
+
+Relative to the peg axis, the projected tails run from 1.07 to 1.47 mm, up to 1.57 mm with the stated tail length tolerance. The lands cover 0.618 to 1.918 mm. Nominal longitudinal margin is at least 0.348 mm even for the long tail. The 0.30 mm lands are narrow relative to a 0.20 ±0.05 mm signal lead. At maximum width a centred lead has 0.025 mm per side. This is a nominal fit check. Confirm alignment and solder wetting on the first article. Moving all the copper inboard would increase the case inset. Keep the footprint.
+
+The old overmould stop at x = −48.4 left a 1.426 mm inset to the mouth. A 12.4 × 6.5 mm R1.5 gauge at full depth intersected 36.80 mm³ of lid material. [The updated lid](../../experiments/a57/Lid-A57.stl) and [fit test](fit/dfm.py) allow full gauge travel through the wall with ±0.4 mm lateral and vertical offsets. Test both orientations of the actual plug before release.
+
+**CAM.** The generator uses JLCPCB's [published 1.6 mm example](https://jlcpcb.com/features/4-layer-pcb) for JLC04161H-7628, ENIG, green mask and white legend. Thicknesses in the [traveler](traveler.txt) are nominal. The KiCad job file is for local checks. Its stroke bounds add 0.05 mm to each overall dimension. Only the profile centreline defines the 66.0 × 63.6 mm outline. The R2 quote ZIP omits this auxiliary file. The [USB estimate](REVIEW.md#usb-routing) covers a uniform section only.
+
+**U3.** All four vias in pad 29 now have explicit filling and capping flags in the saved PCB. The [factory capability](https://jlcpcb.com/capabilities/pcb-capabilities) covers Ø0.30 mm via-in-pad. Verify the written order specification and CAM review include planar epoxy fill and copper caps. Ordinary tenting is insufficient. Retain the nine paste windows. Request a separate quote for first-article X-ray.
+
+**Assembly.** The [single-reflow requirement](REVIEW.md#assembly-sequence) is mandatory. R2 checks the nine bottom and 59 top placements against the two paste layers, then lists the three manual components separately. A CPL does not control oven order. Require factory confirmation of the exact route and U2 profile before authorizing a run. If top-first is mandatory, hold the job. Obtain a separate process proposal before deferring U2 to a local soldering operation.
+
 ## Cost changes
 
 U2 and U3 use different packages and pin assignments. R4 now provides a GPIO2 pull-up. The pilot has 59 top and 12 bottom placements, including three manual placements. Run bottom SMT first, then top SMT so U2 only sees one reflow. Hand solder J1, J3 and C12 after both passes. Obtain factory sign-off for the module profile and sequence. Original probe coordinates, port locations and mounting holes are preserved. The antenna notch is 0.4 mm deeper. Use the [station](bench/README.md#station) with J3 unplugged.
@@ -31,7 +45,7 @@ These are geometric estimates excluding rails, extra connector clearance, toolin
 | D7, D8 | C32513 p.3 and C113988 p.5. SMB 2.8 × 2.4 lands on 4.6 centres. D8 repositioned. Check polarity |
 | F1, L1 | C18198343 p.5, 1.78 × 3.15 lands, gap 3.45. C181721 p.2, 2 × 2.5 lands, gap 3. L1 shifted 0.4 for clearance |
 | J1 | XUNPU C720557, bottom. Three 3 × 0.8 plated slots. Confirm contact numbering and finished fit. See [J1 checks](REVIEW.md#j1-orientation) |
-| J2 | C165948. Shell spans 8.65 × 4.18. Two slots each 0.75 × 1.70 and 0.75 × 1.50. Peg bores Ø0.65 on 5.8 centres versus nominal Ø0.60 and 5.78. Test fit including shell protrusion |
+| J2 | C165948. Shell spans 8.65 × 4.18. Two slots each 0.75 × 1.70 and 0.75 × 1.50. Peg bores Ø0.65 on 5.8 centres versus recommended bores Ø0.60 on 5.78. The moulded pins are nominally Ø0.50. Test fit including shell protrusion |
 | J3, C12 | See [mating dimensions](README.md#post-review-drawing-checks). Check actual key direction, finished drill size and capacitor polarity |
 | U2 | C2934560. Pitch 1.50, row span 17.5, 1.5 × 0.9 lands per Espressif Fig. 11-1. Nine 0.7 square ground lands at 1.10 pitch share one electrical terminal. Check antenna clearance and RF performance |
 | U3 | C2150710. QFN 5 × 5, 0.50 pitch, 0.28 × 0.90 rectangular lands and 3.5 square thermal pad. Nine 0.87 square paste windows cover 55.6%. Inspect voids and confirm VIPPO |

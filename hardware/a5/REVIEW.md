@@ -6,7 +6,7 @@
 
 The main B.Cu section runs 11.9 mm at 0.26 mm width and 0.24 mm gap over a local ground region on In2.Cu. F.Cu references In1.Cu. The top pair after R18/R19 uses 0.20 mm traces with variable separation and a longer escape to the new module. Review this section separately. The two signal transitions have nearby ground stitches. Total routed segment mismatch is 0.024 mm, excluding package delay. Check [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html).
 
-[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This gives 90.8 Ω differential on a uniform section. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. The A5.4 quote does not include controlled impedance. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
+[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This older example gives 90.8 Ω differential on a uniform section. For the R2 target, use the 210 µm row (210.4 µm rounded to the grid). With the same assumed Dk the local estimate is 95.41 Ω for 210 µm side clearance and 97.96 Ω at 500 µm. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. No controlled impedance service is assumed for R2. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
 
 ## UART0 recovery
 

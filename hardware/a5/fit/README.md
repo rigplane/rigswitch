@@ -11,6 +11,10 @@ python dfm.py --out /tmp/a57-fit
 
 The A5.7 lid and base replace the flat A5.5 seam as a matched pair. The separate A5.5 stand and wheel are unchanged. The STL files are already oriented for slicing. Use a flat bed, with the lid roof facing down. For initial fit use 0.2 mm layers, three walls and 10% infill. Inspect bridges at the port openings. Verify the screw pilots on scrap before assembly.
 
+## R2 USB access
+
+Replace only the lid when upgrading an existing A5.7 set. Its inner USB throat is 13.8 × 7.9 mm R2.3 with the original 17 × 9.6 mm external recess. The full-depth overmould gauge is 12.4 × 6.5 mm R1.5, with 0.4 mm tolerance in either direction and 0.30 mm travel past the nominal mouth for the wall check. A larger or squarer cable needs its own fit check. Try both orientations with the PCB fully seated.
+
 ## Detent check
 
 Print Clip-A57 and Socket-A57 before the full housing. Use the same filament and settings for both tests. Leave the socket flange intact. Turn the socket over so its flange faces up. The groove faces the raised rib. Seat its lower edge on the base, flush with the outer edge. The coupon reproduces a single joint. Hold the coupon edges aligned by hand as the other walls are absent.

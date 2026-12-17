@@ -1,0 +1,41 @@
+RigSwitch A5.7 / CAM and assembly review R2
+Engineering samples only. HOLD for written factory acceptance. No order authorization.
+Use this document with the matching Gerber ZIP, BOM and CPL listed in SHA256SUMS.
+Stop for customer review before substituting any part, changing the stack or process,
+or changing the placement origin or rotation. Return the CAM and placement preview.
+
+PCB
+Single 66.00 x 63.60 mm board on the Edge.Cuts centreline. Preserve antenna notch.
+Four layers, nominal 1.60 mm FR-4. Target JLC04161H-7628.
+Top to bottom in mm, excluding finish and mask
+Cu 0.035 / 7628 0.2104 / Cu 0.0152 / core 1.065 / Cu 0.0152 / 7628 0.2104 / Cu 0.035
+1 oz outer, 0.5 oz inner. Green solder mask, white legend, ENIG 1 microinch.
+Horizontal electroless copper. Please confirm production stack and panel rails.
+No electrical impedance guarantee assumed. Do not change routing without approval.
+
+U3 / TMC2209 exposed pad 29, GND
+Require epoxy filled, planarized and copper capped vias (VIPPO, IPC-4761 Type VII).
+At minimum include all four 0.30 mm via drills under the 3.5 x 3.5 mm pad.
+Board-wide treatment of the 0.30 mm vias is acceptable. No mask-only plugging.
+Coordinates in mm from the lower left, unmirrored top view, X right and Y up
+(48.35,47.95) (48.35,49.25) (49.65,47.95) (49.65,49.25)
+Keep component holes, stakes, slots and NPTH open. Preserve 9 paste apertures
+of 0.87 x 0.87 mm. Please quote first-article X-ray of U3 separately.
+
+ASSEMBLY / 71 placements per board, one BOM and one CPL
+1. Bottom SMT first. Keep all manual parts off the board.
+2. Top SMT second. Install U2 only in this pass. U2 must see exactly one
+   reflow cycle. Peak 235-250 deg C per ESP32-C3-WROOM-02 section 12.3.
+   No subsequent full-board oven cycle. Confirm the bottom parts can be retained.
+3. After both passes insert and hand solder J1, J3, C12 on the bottom.
+   These are already included in BOM/CPL. Do not duplicate or omit them.
+   Avoid lead and solder interference with the housing.
+See the placement groups below. If this sequence is unavailable, stop and advise.
+
+ORIENTATION
+Keep the CPL offset for J1. Its mouth faces the same board edge as J2.
+J1 PCB pad 1 is the positive centre, 2 is sleeve GND, 3 is isolated.
+C12 pad 1 is positive VM, pin 2 GND. Negative stripe on right in flipped bottom
+view with the antenna notch up. J3 pins 1 to 4 are B1 B2 A1 A2.
+Check J3 key direction and J2 seat. D7 band down, D8 band up in top view.
+D1 through D6 cathodes face left. U2 antenna extends into the board notch.

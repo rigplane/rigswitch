@@ -147,7 +147,24 @@ def pcb():
 (layers (0 "F.Cu" signal) (1 "In1.Cu" power) (2 "In2.Cu" power) (31 "B.Cu" signal)
 (34 "B.Paste" user "b.paste") (35 "F.Paste" user "f.paste") (36 "B.SilkS" user "b.silkscreen") (37 "F.SilkS" user "f.silkscreen")
 (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (46 "B.CrtYd" user) (47 "F.CrtYd" user) (48 "B.Fab" user) (49 "F.Fab" user))
-(setup (pad_to_mask_clearance 0) (aux_axis_origin 100 128.6))
+(setup
+ (stackup
+  (layer "F.SilkS" (type "Top Silk Screen") (color "White"))
+  (layer "F.Paste" (type "Top Solder Paste"))
+  (layer "F.Mask" (type "Top Solder Mask") (color "Green") (thickness 0.01))
+  (layer "F.Cu" (type "copper") (thickness 0.035))
+  (layer "dielectric 1" (type "prepreg") (thickness 0.2104) (material "FR4 7628"))
+  (layer "In1.Cu" (type "copper") (thickness 0.0152))
+  (layer "dielectric 2" (type "core") (thickness 1.065) (material "FR4"))
+  (layer "In2.Cu" (type "copper") (thickness 0.0152))
+  (layer "dielectric 3" (type "prepreg") (thickness 0.2104) (material "FR4 7628"))
+  (layer "B.Cu" (type "copper") (thickness 0.035))
+  (layer "B.Mask" (type "Bottom Solder Mask") (color "Green") (thickness 0.01))
+  (layer "B.Paste" (type "Bottom Solder Paste"))
+  (layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
+  (copper_finish "ENIG")
+  (dielectric_constraints no))
+ (pad_to_mask_clearance 0) (aux_axis_origin 100 128.6))
 """
     st += "\n".join(map(net, nets)) + "\n"
     for a in parts.values():
@@ -165,7 +182,7 @@ def pcb():
             st += f'(segment (start {at(x, y)}) (end {at(t, u)}) (width {r[4]}) (layer "{plane[int(l)]}.Cu") (net {nid}))\n'
     # VIPPO required. Drill centres between paste columns, lands overlap paste.
     for x, y in thermal_vias:
-        st += f'(via (at {at(x, y)}) (size {VIA_DIAMETER}) (drill {VIA_DRILL}) (layers "F.Cu" "B.Cu") (net {nets.index(G) + 1}))\n'
+        st += f'(via (at {at(x, y)}) (size {VIA_DIAMETER}) (drill {VIA_DRILL}) (layers "F.Cu" "B.Cu") (capping yes) (filling yes) (net {nets.index(G) + 1}))\n'
     for n, l in [("GND", "In1"), ("3V3", "In2"), ("GND", "F"), ("GND", "B")]:
         st += f'(zone (net {nets.index(n) + 1}) (net_name "{n}") (layer "{l}.Cu") (hatch edge .5) (connect_pads yes (clearance .21)) (min_thickness .16) (fill yes (thermal_gap .25) (thermal_bridge_width .25)) (polygon (pts {poly})))\n'
     # GND reference under the B.Cu USB trunk and ESD launches.

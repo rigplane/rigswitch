@@ -10,7 +10,7 @@ See [risks and first article checks](REVIEW.md) before committing to a batch.
 
 ## Board and mechanical interface
 
-66.0 × 63.6 × 1.6 mm FR-4, **ENIG**, four layers, nominal outer copper 1 oz. F.Cu signals and ground, In1.Cu ground, In2.Cu 3.3 V with a local USB ground reference, B.Cu signals and ground. Minimum specified clearance and track width 0.15 mm, vias 0.60/0.30 mm. Ask JLC to verify its actual stackup before release. Two-sided assembly. Refill zones before plotting.
+66.0 × 63.6 × 1.6 mm FR-4, **ENIG**, four layers, nominal outer copper 1 oz. F.Cu signals and ground, In1.Cu ground, In2.Cu 3.3 V with a local USB ground reference, B.Cu signals and ground. Minimum specified clearance and track width 0.15 mm, vias 0.60/0.30 mm. The target is JLC04161H-7628 with 0.5 oz inner copper. Confirm the actual production stack before release. Two-sided assembly. Refill zones before plotting.
 
 All coordinates below use the top view, millimetres from the upper left, with Y increasing downwards. The J1 and J2 connector faces point left. The switch axis is (46, 31.8). The A5 housing uses (X, Y) = (x − 46, 31.8 − y).
 
@@ -63,7 +63,7 @@ U3 uses four 0.30 mm ground drills in the exposed pad with nine stencil aperture
 
 ## Sourcing and release checks
 
-[BOM](BOM.csv) and [CPL](CPL.csv) are review inputs. [THT](THT.csv) lists the three through-hole placements already in the BOM. Request factory manual welding for those or explicitly omit them from the assembly job. No DNP components. H1–H4 and TP1–TP14 are fabricated features. [Sourcing](sourcing.csv) records the public JLCPCB catalog snapshot of 2026-12-16. Stock is the overseasStockCount field, not reserved stock. Preorder minimum and minimum fit are separate catalog fields. Actual chargeable quantities, attrition, availability and manual assembly depend on the quote.
+[BOM](BOM.csv) and [CPL](CPL.csv) are review inputs. [THT](THT.csv) lists the three through-hole placements already in the BOM. Include these three parts once for manual soldering after the second reflow. No DNP components. H1–H4 and TP1–TP14 are fabricated features. [Sourcing](sourcing.csv) records the public JLCPCB catalog snapshot of 2026-12-16. Stock is the overseasStockCount field, not reserved stock. Preorder minimum and minimum fit are separate catalog fields. Actual chargeable quantities, attrition, availability and manual assembly depend on the quote.
 
 | Supply risk | Decision |
 |---|---|
@@ -90,6 +90,12 @@ python3 generate.py
 ```
 
 Generation overwrites the KiCad sources. Preserve manual edits before running it. The authoritative inputs are [design.py](design.py), [outline.json](outline.json), [silk.py](silk.py), [oshw.json](oshw.json) and [copper.txt](copper.txt). Copper rows use decimillimetre XY integers with layer 0 for top, 1 for bottom, v for through via and track width in millimetres. The generator adds planes, ground stitching, library footprints and the schematic. Reroute after changing placement. Verification alone does not regenerate the CAD sources. It refreshes assembly tables and writes review exports under build. The editable PCB needs a zone refill on first load.
+
+### A5.7 R2 manufacturing review
+
+R2 identifies a handoff and lid update within A5.7. The electronics, routing, BOM and CPL are unchanged. Use KiCad 10.0.9 for this export. Run the commands above in a clean checkout with Python assertions enabled. After a successful build, use only the files in `build/review/`. [The export check](handoff.py) verifies the stack, the selected via flags, drill coordinates, component groups and stencil sides. The Gerber ZIP includes eleven plot files plus two drill files. Supply BOM and CPL separately. Send the generated Process-HOLD.txt with the same checksum set for engineering review. The [process template](traveler.txt) is an input. The actual export adds the placement lists.
+
+See the [four review findings](DFM.md#r2-review) before requesting production. No payment or production is authorized by these files.
 
 Reference drawings and data sheets are linked by component in the sourcing sheet. Also see [Espressif layout](https://documentation.espressif.com/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html), [TMC2209](https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_Datasheet_rev1.09.pdf), [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf), [TCA9555](https://www.ti.com/lit/ds/symlink/tca9555.pdf) and [Kinghelm switch](https://www.kinghelm.net/productDetail/12240242).
 

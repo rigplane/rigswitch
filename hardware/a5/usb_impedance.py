@@ -32,6 +32,6 @@ def estimate(w,pitch,h,er,side=210):
     return 2/(299792458*(a*b)**.5)
 
 if __name__ == "__main__":
-    for plane in (180, 200):
+    for plane in (180, 200, 210):
         for side in (210, 500):
             print(f"plane={plane} um, side={side} um, Zdiff={estimate(260, 500, plane, 4.4, side):.2f} ohm")
