@@ -1,0 +1,5 @@
+(footprint "D2" (version 20240108) (generator "pcbnew") (layer "F.Cu")
+(property "Reference" "D2" (at 0 -1.45) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.104))))
+(property "Value" "RED" (at 0 1.45) (layer "F.Fab") (effects (font (size 0.65 0.65) (thickness 0.104))))(property "LCSC" "C2286" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.9 0.9) (thickness 0.144))))(property "Datasheet" "https://jlcpcb.com/partdetail/C2286" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 0.9 0.9) (thickness 0.144))))(attr smd)(fp_rect (start -1.05 -0.45) (end 1.05 0.45) (stroke (width 0.05) (type solid)) (fill none) (layer "F.Fab"))(fp_rect (start -1.11 -0.51) (end 1.11 0.51) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+(pad "1" smd rect (at 0.7 0) (size 0.7 0.7)  (layers "F.Cu" "F.Mask" "F.Paste") )
+(pad "2" smd rect (at -0.7 0) (size 0.7 0.7)  (layers "F.Cu" "F.Mask" "F.Paste") ))

@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# RigSwitch A5.8 panel test only. Disconnect J3 before powering.
+esphome:
+  name: rigswitch-a58-panel
+  min_version: 2026.11.3
+  includes: [panel.h]
+
+esp32:
+  board: esp32-c3-devkitm-1
+  flash_size: 4MB
+  toolchain: esp-idf
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+
+# GPIO0 (ENN) stays at the external pull-up. No STEP or driver outputs.
+i2c:
+  sda: GPIO4
+  scl: GPIO8
+  frequency: 100kHz
+  scan: false
+
+i2c_device:
+  - id: panel_u4
+    address: 0x20
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          static rigswitch_a54::Panel panel;
+          static int last = -2;
+          uint8_t pressed;
+          int current = panel.poll(*id(panel_u4), pressed) ? pressed : -1;
+          if (current == last) return;
+          last = current;
+          if (current < 0) {
+            ESP_LOGW("panel", "U4 communication or readback failed");
+          } else {
+            ESP_LOGI("panel", "Pressed 0x%02X (bits 0..4 = 1..5, bit 5 = CAL)", unsigned(current));
+          }
