@@ -1,12 +1,12 @@
-# A5.7 engineering review
+# A5.8 engineering review
 
-16 December 2026 · **Prototype only.** KiCad passed the enabled rules. On A5.4 only, JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
+17 December 2026 · **Prototype only.** KiCad passed the enabled rules. On A5.4 only, JLCPCB matched 33/33 codes for 5, 10 and 20 assemblies. No order or physical test.
 
 ## USB routing
 
 The main B.Cu section runs 11.9 mm at 0.26 mm width and 0.24 mm gap over a local ground region on In2.Cu. F.Cu references In1.Cu. The top pair after R18/R19 uses 0.20 mm traces with variable separation and a longer escape to the new module. Review this section separately. The two signal transitions have nearby ground stitches. Total routed segment mismatch is 0.024 mm, excluding package delay. Check [Espressif layout guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html).
 
-[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This older example gives 90.8 Ω differential on a uniform section. For the R2 target, use the 210 µm row (210.4 µm rounded to the grid). With the same assumed Dk the local estimate is 95.41 Ω for 210 µm side clearance and 97.96 Ω at 500 µm. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. No controlled impedance service is assumed for R2. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
+[Optional odd-mode estimate](usb_impedance.py) uses NumPy and SciPy with a 5 µm grid, 35 µm copper, 180 µm dielectric, Dk 4.4, 210 µm lateral spacing to ground and mask Dk 3.6. This older example gives 90.8 Ω differential on a uniform section. For the retained stack, use the 210 µm row (210.4 µm rounded to the grid). With the same assumed Dk the local estimate is 95.41 Ω for 210 µm side clearance and 97.96 Ω at 500 µm. The model excludes launches, vias and variations along the route. Confirm actual stack and etching with JLCPCB. No controlled impedance service is assumed for A5.8. Test enumeration in both orientations, disconnect, bus leakage and repeated flashing.
 
 ## UART0 recovery
 
@@ -18,7 +18,7 @@ R27/R28 = 100 kΩ / 22 kΩ, C28 = 47 pF C0G across R27. First-order divider zero
 
 ## J1 orientation
 
-[XUNPU DC-005-A200 drawing](https://datasheet.lcsc.com/datasheet/pdf/0f7696801952c83720863317845467ef.pdf?productCode=C720557) and [EasyEDA C720557 symbol and footprint](https://easyeda.com/api/products/C720557/components?version=6.4.19.5) checked against the A5.7 copper and plated drill file. The jack sits on the bottom. Its opening faces the USB edge, to the right in a mirrored bottom view. Coordinates below use the board top view, x right and y down. Dimensions are in mm.
+[XUNPU DC-005-A200 drawing](https://datasheet.lcsc.com/datasheet/pdf/0f7696801952c83720863317845467ef.pdf?productCode=C720557) and [EasyEDA C720557 symbol and footprint](https://easyeda.com/api/products/C720557/components?version=6.4.19.5) checked against the A5.8 copper and plated drill file. The jack sits on the bottom. Its opening faces the USB edge, to the right in a mirrored bottom view. Coordinates below use the board top view, x right and y down. Dimensions are in mm.
 
 | XUNPU circuit terminal | EasyEDA and KiCad pad | Centre (x, y) | Function with plug inserted |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Before powering, use a disconnected 5.5 × 2.1 plug with accessible leads and ch
 
 Requested sequence for the factory, pending written acceptance. The placement file alone cannot enforce oven order.
 
-1. Reflow the nine bottom SMT placements first. Leave C12, J1 and J3 out.
+1. Reflow the 12 bottom SMT placements first. Leave C12, J1 and J3 out.
 2. Reflow all 59 top placements second. Fit U2 in this pass only. [ESP32-C3-WROOM-02 datasheet, section 12.3](https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf#page=39) specifies a single reflow for the module. Confirm the specified 235–250 °C peak with the assembler. Avoid a further oven cycle.
 3. Insert and hand solder the three bottom through-hole parts after both SMT passes. Inspect the barrel opening, J3 key, C12 positive to VM, lead trim and solder fill.
 4. Confirm the process order on the assembly traveler before authorizing a build. If the factory proposes a different sequence, verify U2 exposure and the manual parts again.
@@ -45,9 +45,11 @@ Requested sequence for the factory, pending written acceptance. The placement fi
 
 ## Why retain two sides
 
-The underside carries 12 parts including U1 and both external ports. U1 on the bottom gives 44.8 − 42.03 − 1.75 = 1.02 mm between magnet and package. On top, the board surface alone is 44.8 + 1.6 − 42.03 = 4.37 mm above the magnet, before accounting for die depth. The [AS5600 data sheet](https://s3.amazonaws.com/snapeda/datasheet/AS5600_Ams_AG.pdf) gives 0.5–3 mm as a typical magnet-dependent gap. Moving this sensor needs mechanical redesign and field measurements. Moving all components to the bottom would instead require different buttons and light paths. No single-sided quote is claimed.
+The underside carries 15 parts including U1 and both external ports. U1 on the bottom gives 44.8 − 42.03 − 1.75 = 1.02 mm between magnet and package. On top, the board surface alone is 44.8 + 1.6 − 42.03 = 4.37 mm above the magnet, before accounting for die depth. The [AS5600 data sheet](https://s3.amazonaws.com/snapeda/datasheet/AS5600_Ams_AG.pdf) gives 0.5–3 mm as a typical magnet-dependent gap. Moving this sensor needs mechanical redesign and field measurements. Moving all components to the bottom would instead require different buttons and light paths. No single-sided quote is claimed.
 
 ## First article tests
+
+Follow the [A5.8 standby and strap checks](POWER.md) before connecting any motor.
 
 - Inspect the unpowered assembly. Start at 12 V with current limiting, J3 unplugged and RF disconnected. Scope 3V3 and ENN. Check UART0 and USB independently.
 - Use the [panel diagnostic](bench/README.md) for U4 only. Check AS5600 MD asserted, ML and MH clear, repeatable detent readings and no mechanical contact with the 3.98 × 1.98 mm diametric magnet throughout travel. Compare with motor coils energized and disabled. Check actual switch continuity independently with no RF.

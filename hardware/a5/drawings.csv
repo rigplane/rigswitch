@@ -1,9 +1,9 @@
 LCSC,Designators,MPN,Package,Reference drawing
 C499458,U1,AS5600-ASOT,SOIC8,https://datasheet.lcsc.com/datasheet/pdf/0163ccf74074c4b353a988081c09f0dd.pdf?productCode=C499458
-C14663,"C1,C2,C5,C6,C8,C10,C11,C15,C16,C18,C19",CC0603KRX7R9BB104,0603,https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663
+C14663,"C1,C2,C5,C6,C8,C10,C11,C29,C15,C16,C18,C19",CC0603KRX7R9BB104,0603,https://datasheet.lcsc.com/datasheet/pdf/23ccee80ee542e7cf156a772bb589942.pdf?productCode=C14663
 C2934560,U2,ESP32-C3-WROOM-02-N4,WROOM-02,https://documentation.espressif.com/esp32-c3-wroom-02_datasheet_en.pdf
 C96446,C3,CL10A106MA8NRNC,0603,https://datasheet.lcsc.com/datasheet/pdf/24d8eb2e4bec5cc4dad0f294a4a8fd8e.pdf?productCode=C96446
-C25804,"R1,R2,R3,R4,R11",0603WAF1002T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804
+C25804,"R1,R2,R3,R4,R11,R30",0603WAF1002T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25804
 C1592,C4,CL10A105KO8NNNC,0603,https://datasheet.lcsc.com/datasheet/pdf/38efca1d3b6dfb0dc8842eab70f4a316.pdf?productCode=C1592
 C23162,"R5,R6,R13",0603WAF4701T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C23162
 C21190,"R8,R21,R22,R23,R24,R25,R26",0603WAF1001T5E,0603,https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C21190
@@ -30,5 +30,5 @@ C311983,U5,TPS54302DDCR,SOT23-6,https://datasheet.lcsc.com/datasheet/pdf/dd7a498
 C181721,L1,SMMS0530-100M,0530,https://datasheet.lcsc.com/datasheet/pdf/d0d5acb256e849938d6708ba4d0d5b6c.pdf?productCode=C181721
 C45783,"C20,C21",CL21A226MAQNNNE,0805,https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C45783
 C1671,C28,CL10C470JB8NNNC,0603,https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10C470JB8NNNC_C1671.pdf
-C25803,R27,0603WAF1003T5E,0603,https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF1003T5E_C25803.pdf
+C25803,"R29,R27",0603WAF1003T5E,0603,https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF1003T5E_C25803.pdf
 C31850,R28,0603WAF2202T5E,0603,https://www.lcsc.com/datasheet/lcsc_datasheet_2206010030_UNI-ROYAL-Uniroyal-Elec-0603WAF2202T5E_C31850.pdf

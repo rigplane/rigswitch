@@ -1,7 +1,9 @@
-# A5.7 release gates
+# A5.8 release gates
 
 - [x] Reroute C3, QFN bridge, USB and boot straps, run local ERC, DRC, parity and Gerber checks. See [DFM](DFM.md).
-- [x] Match 33 BOM groups for five boards and reimport the corrected A5.7 CPL at JLCPCB.
+- [ ] Repeat JLCPCB placement and availability checks for all 74 A5.8 positions. The A5.7 result applies only to that build.
+- [ ] Complete the [standby tests](POWER.md), including GPIO2/8 boot, VREF decay, ENN sequencing, GPIO5 wake and measured input energy.
+- [ ] Validate the external protected 3S source, plug polarity, low voltage handling, battery telemetry and thermal limits under load.
 - [x] Cross-check J1 terminals against the XUNPU drawing, library symbol and plated slots. See [pin mapping](REVIEW.md#j1-orientation).
 - [x] Correct stack and finish, flag four U3 vias, check the two stencil groups and relieve the USB opening in the lid.
 - [ ] Obtain factory confirmation of the [assembly sequence](REVIEW.md#assembly-sequence). Verify J1 with a plug and verify C12 polarity on a sample.

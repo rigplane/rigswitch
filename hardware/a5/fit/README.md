@@ -1,6 +1,6 @@
-# A5.7 fit samples
+# A5.7 housing with A5.8 electronics
 
-Engineering samples for dry fitting. The shared case takes the A5.7 board, the existing drive and one model-specific adapter. The two stand parts stay on the bench. All dimensions below are in millimetres. No physical fit or retention test has been completed on this revision.
+Engineering samples for dry fitting. The shared case takes the A5.8 board, the existing drive and one model-specific adapter. The two stand parts stay on the bench. All dimensions below are in millimetres. No physical fit or retention test has been completed on this revision.
 
 From this directory, in a Python 3.13 virtual environment, run the following commands. Keep assertions enabled.
 
@@ -33,4 +33,4 @@ Four 8 × 1.6 mm fingers on the base engage blind pockets in the lid. Nominal si
 2. Place the rotor on the Ø9 journal with the magnet facing up. Check for free rotation. Fit the board as above using the two screws, with J1 and J2 at the left and the thumb wheel exposed at the right. Turn it slowly by hand and confirm clearance before powering. Nominal gap from magnet face to sensor package is 1.02. Measure the actual gap and axial play.
 3. Follow the [station procedure](../bench/README.md#station) with the motor disconnected. Check for board rocking and changes in angle when pressing buttons.
 
-The generator tests manifold integrity, the nominal board outline and mounting pattern, 71 simplified part envelopes, seven lid heights and the swept rotor envelope. Leads, solder, tolerances, flex and cable routing require a physical check. The drive and model-specific adapters are separate from these four parts.
+The generator tests manifold integrity, the nominal board outline and mounting pattern, 74 simplified part envelopes, seven lid heights and the swept rotor envelope. Leads, solder, tolerances, flex and cable routing require a physical check. The drive and model-specific adapters are separate from these four parts.

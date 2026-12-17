@@ -19,7 +19,7 @@ def build(base):
     job = json.loads((cam / "RigSwitch-job.gbrjob").read_text())
     g = job["GeneralSpecs"]
     require((g["ProjectId"]["Revision"], g["LayerNumber"], g["BoardThickness"],
-             g["Finish"]) == ("A5.7", 4, 1.6, "ENIG"), "Fabrication defaults changed")
+             g["Finish"]) == ("A5.8", 4, 1.6, "ENIG"), "Fabrication defaults changed")
     stack = [x["Thickness"] for x in job["MaterialStackup"]
              if x["Type"] in ("Copper", "Dielectric")]
     require(stack == [.035, .2104, .0152, 1.065, .0152, .2104, .035], "Check 7628 stack")
@@ -39,11 +39,11 @@ def build(base):
                                          '(filling yes)']), "VIPPO mismatch")
             x, y = map(float, re.search(r"\(at ([\d.]+) ([\d.]+)\)", v).groups())
             found.add((f"{x-100:.2f}", f"{128.6-y:.2f}"))
-    require(len(vias) == 159 and found == vip, "Check U3 thermal array")
+    require(len(vias) == 174 and found == vip, "Check U3 thermal array")
     drill = (cam / "RigSwitch-PTH.drl").read_text()
     require("T1C0.300" in drill, "Check via tool")
     points = re.findall(r"^X([\d.]+)Y([\d.]+)$", drill.split("\nT1\n")[1].split("\nT")[0], re.M)
-    require(len(points) == 159 and vip.issubset(points), "Missing VIPPO drill")
+    require(len(points) == 174 and vip.issubset(points), "Missing VIPPO drill")
     notes = Path("traveler.txt").read_text()
     require(all(f"({x},{y})" in notes for x,y in vip), "Traveler coordinates")
     require(all(s in notes for s in ["VIPPO", "ENIG", "Bottom SMT first", "Top SMT second",
@@ -56,9 +56,9 @@ def build(base):
     require({p["Designator"] for p in parts} == manual and len(parts)==3 and
             all(p["Process"]=="Hand solder after both SMT passes" for p in parts),
             "Manual placement process")
-    require(len(cpl)==len({p["Designator"] for p in cpl})==71, "Duplicate/missing part")
+    require(len(cpl)==len({p["Designator"] for p in cpl})==74, "Duplicate/missing part")
     notes += "\nPLACEMENT GROUPS FOR CROSS-CHECK ONLY\n"
-    for layer, ext, count in [("Bottom","gbp",9), ("Top","gtp",59)]:
+    for layer, ext, count in [("Bottom","gbp",12), ("Top","gtp",59)]:
         selected = {r["Designator"] for r in cpl if r["Layer"] == layer}
         require(selected & manual == (manual if layer=="Bottom" else set()), "Manual side")
         smt = selected - manual
@@ -75,7 +75,7 @@ def build(base):
     files += [cam / ("RigSwitch-"+k+".drl") for k in ("PTH", "NPTH")]
     out = base / "review"
     out.mkdir(exist_ok=True)
-    payload = out / "RigSwitch-A57-R2-Gerber.zip"
+    payload = out / "RigSwitch-A58-R1-Gerber.zip"
     with ZipFile(payload,"w",ZIP_DEFLATED) as z:
         for p in files:
             require(p.stat().st_size > 100, p.name)

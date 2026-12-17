@@ -1,3 +1,7 @@
-# A5.7 status
+# A5.8 R1 engineering sample
 
-Engineering review, 2026-12-16. Open RigSwitch.kicad_pro in KiCad 10. Read [the interface](README.md), [placement checks](DFM.md#jlc-placement-review) and [open risks](REVIEW.md). Use the [station test](bench/README.md#station) and [fit study](fit/README.md) before coupling the motor. The A5.7 five-board preview matched 33 groups. Use the corrected JLC placement data. U1 requires separate sourcing at scale. Use the [R2 review](DFM.md#r2-review) and corrected lid. Manufacturing hold until the factory confirms the stack, VIPPO and single-reflow sequence. No board ordered, flashed or powered.
+17 December 2026. **Manufacturing hold.** No supplier placement approval, order, hardware test or flash for this revision. Keep the A5.7 R2 set separate.
+
+Open RigSwitch.kicad_pro in KiCad 10. Check [interfaces](README.md), [standby](POWER.md), [placement](DFM.md#jlc-placement-review), [assembly](REVIEW.md#assembly-sequence) and [release gates](TODO.md). Use the [A5.7 R2 housing](fit/README.md) with the A5.8 board and matching [fixture images](bench/README.md). Leave J3 disconnected.
+
+JLCPCB's response on the previous revision describes an order-stage engineering review. It does not approve this process or reserve parts. At an authorized submission, copy the exact process into PCBA Remarks and select Confirm Parts Placement and Review Before Payment. Obtain written confirmation of stack, capped vias and single reflow of U2 before release. Requote AS5600 for the actual lot separately. Do not infer quantity pricing from a prior preview.

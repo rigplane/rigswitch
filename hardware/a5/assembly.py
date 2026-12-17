@@ -113,7 +113,7 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
     assert all(row["Side"] == "Bottom" for row in hand)
     bottom = {row["Designator"] for row in positions if row["Layer"] == "Bottom"}
     assert bottom - {row["Designator"] for row in hand} == {
-        "U1", "U4", "U6", "J2", "C1", "C15", "C16", "R16", "R17"
+        "U1", "U4", "U6", "J2", "C1", "C15", "C16", "R16", "R17", "C29", "R29", "R30"
     }
     assert sum(row["Layer"] == "Top" for row in positions) == 59
     for row in bom_rows:
@@ -124,10 +124,10 @@ with open("BOM.csv") as f, open("CPL.csv") as g, open("THT.csv") as h:
 
 with open("drawings.csv") as f:
     index = list(csv.DictReader(f))
-    assert len(index) == len(buy) == 33 and len(positions) == 71
+    assert len(index) == len(buy) == 33 and len(positions) == 74
     assert {r["LCSC"] for r in index} == set(buy)
     for row in index:
         key = row["LCSC"]
         assert row["MPN"] == spec[key]["MPN"], key
         assert sorted(row["Designators"].split(",")) == sorted(a.ref for a in buy[key]), key
-    assert sum(row["Layer"] == "Bottom" for row in positions) == 12
+    assert sum(row["Layer"] == "Bottom" for row in positions) == 15

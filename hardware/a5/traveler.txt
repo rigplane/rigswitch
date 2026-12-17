@@ -1,4 +1,4 @@
-RigSwitch A5.7 / CAM and assembly review R2
+RigSwitch A5.8 / CAM and assembly review R1
 Engineering samples only. HOLD for written factory acceptance. No order authorization.
 Use this document with the matching Gerber ZIP, BOM and CPL listed in SHA256SUMS.
 Stop for customer review before substituting any part, changing the stack or process,
@@ -22,7 +22,7 @@ Coordinates in mm from the lower left, unmirrored top view, X right and Y up
 Keep component holes, stakes, slots and NPTH open. Preserve 9 paste apertures
 of 0.87 x 0.87 mm. Please quote first-article X-ray of U3 separately.
 
-ASSEMBLY / 71 placements per board, one BOM and one CPL
+ASSEMBLY / 74 placements per board, one BOM and one CPL
 1. Bottom SMT first. Keep all manual parts off the board.
 2. Top SMT second. Install U2 only in this pass. U2 must see exactly one
    reflow cycle. Peak 235-250 deg C per ESP32-C3-WROOM-02 section 12.3.

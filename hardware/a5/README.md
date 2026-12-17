@@ -1,8 +1,10 @@
-# RigSwitch A5.7 controller
+# RigSwitch A5.8 controller
 
-**Engineering sample · 16 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected during bring-up.
+**Engineering sample · 17 December 2026 · Hold fabrication.** The A5 housing study defines the interface. This board has no bench results. The existing XIAO / TMC2130 firmware cannot drive A5. Keep the radio disconnected during bring-up.
 
-**A5.7 engineering build.** U2 changes to ESP32-C3-WROOM-02-N4 and U3 to TMC2209-LA-T. R4 now pulls GPIO2 high. Use the new layout, BOM, placement list and C3 bench images together. A5.7 uses the UMW panel expander, XUNPU power jack and a manually fitted radial polymer capacitor. The [case](fit/README.md) adds integral detents and retains the A55 test fixture. See the [motor-free test](bench/README.md#station), [fabrication review](DFM.md) and [motor harness](MOTORS.md). The 33 BOM lines cover 71 placements. Motor, mating plugs, contacts and cables are separate purchases.
+**Use only A5.8 images with A5.8 hardware.** See the [standby design and bench protocol](POWER.md). The A5.7 GPIO map is incompatible.
+
+**A5.8 engineering build.** U2 changes to ESP32-C3-WROOM-02-N4 and U3 to TMC2209-LA-T. R4 now pulls GPIO2 high. Use the new layout, BOM, placement list and C3 bench images together. A5.8 uses the UMW panel expander, XUNPU power jack and a manually fitted radial polymer capacitor. The [case](fit/README.md) adds integral detents and retains the A55 test fixture. See the [motor-free test](bench/README.md#station), [fabrication review](DFM.md) and [motor harness](MOTORS.md). The 33 BOM lines cover 74 placements. Motor, mating plugs, contacts and cables are separate purchases.
 
 Open [RigSwitch.kicad_pro](RigSwitch.kicad_pro) in KiCad 10. The schematic and board include project-local component definitions. They are board-specific, including pad numbering on the combined USB contacts. Use the supplied libraries when editing. The layout has no vendor STEP models.
 
@@ -39,12 +41,14 @@ The fit check used simplified envelopes for the A5 lid, posts, base and parts. I
 
 | ESP32-C3-WROOM-02-N4 GPIO | Use |
 |---|---|
-| 0, 1, 3 | ENN, STEP, DIR |
+| 0, 1, 2 | ENN, STEP, DIR |
 | 2, 8, 9 | Pull-ups on all three boot straps. TP3 grounds GPIO9 for download |
 | 18, 19 | USB D−, D+ |
 | 21, 20 | UART0 TX to TP9, RX from TP8 |
-| 7, 6, 10 | TX through 1k, RX on PDN_UART, DIAG |
-| 4, 5 | SDA, SCL |
+| 7, 6, 10 | TX through 1k, RX on PDN_UART, STDBY |
+| 4, 8 | SDA, SCL |
+| 5 | U4 active-low INT, DIAG via U4 P06 |
+| 3 | ADC1 CH3, VM divided by 11 |
 
 A5 firmware must replace SPI with addressed TMC2209 single-wire UART (MS1/2 low, address 0), check CRC and IFCNT, configure current scaling and microsteps explicitly, and refuse motion without driver feedback. Implement debounce, the position map for each adapter, calibration confirmation and travel limits. Preserve disabled-by-default motion. Do not flash the prototype driver configuration.
 
@@ -73,7 +77,7 @@ U3 uses four 0.30 mm ground drills in the exposed pad with nine stencil aperture
 | TMC2209-LA-T C2150710, 8514 | QFN28 with exposed ground. Verify pin 1 in preview and inspect the thermal joint on a sample |
 | SW1–SW6 C2837533, 199406 | Standard six millimetre SMT keys and discrete LEDs avoid the four remaining HOOYA illuminated keys. Qualify the exact pin pairs, travel and pad dimensions before accepting an alternative |
 
-Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.7 BOM, corrected CPL and Gerbers together for five units. Do not mix revisions. No parts have been reserved or ordered.
+Use identical voltage, temperature, dielectric, bias performance, power ratings and packages when substituting passives. No alternate is approved by stock count alone. Verify product status and PCNs again at release. The [JLC placement review](DFM.md#jlc-placement-review) used the A5.8 BOM, corrected CPL and Gerbers together for five units. Do not mix revisions. No parts have been reserved or ordered.
 
 1. Compare vendor drawings to the local footprints, especially pin 1, shell slots, connector pegs, QFN EP, WROOM ground matrix and switch contact pairs. Check every rotation and bottom-side flip in JLC placement preview. Use the generated JLC-specific CPL. Direct KiCad placement exports omit the library corrections. Confirm the manual J1 orientation separately.
 2. Review thermal conduction, USB routing, Wi-Fi clearance and motor return paths. Fit a physical gauge with plugs and the mating cable harness.
@@ -91,9 +95,9 @@ python3 generate.py
 
 Generation overwrites the KiCad sources. Preserve manual edits before running it. The authoritative inputs are [design.py](design.py), [outline.json](outline.json), [silk.py](silk.py), [oshw.json](oshw.json) and [copper.txt](copper.txt). Copper rows use decimillimetre XY integers with layer 0 for top, 1 for bottom, v for through via and track width in millimetres. The generator adds planes, ground stitching, library footprints and the schematic. Reroute after changing placement. Verification alone does not regenerate the CAD sources. It refreshes assembly tables and writes review exports under build. The editable PCB needs a zone refill on first load.
 
-### A5.7 R2 manufacturing review
+### A5.8 R1 manufacturing review
 
-R2 identifies a handoff and lid update within A5.7. The electronics, routing, BOM and CPL are unchanged. Use KiCad 10.0.9 for this export. Run the commands above in a clean checkout with Python assertions enabled. After a successful build, use only the files in `build/review/`. [The export check](handoff.py) verifies the stack, the selected via flags, drill coordinates, component groups and stencil sides. The Gerber ZIP includes eleven plot files plus two drill files. Supply BOM and CPL separately. Send the generated Process-HOLD.txt with the same checksum set for engineering review. The [process template](traveler.txt) is an input. The actual export adds the placement lists.
+Use the A5.7 R2 lid. The A5.8 electronics, routing, BOM, CPL and test images form a new matched set. Use KiCad 10.0.9 for this export. Run the commands above in a clean checkout with Python assertions enabled. After a successful build, use only the files in `build/review/`. [The export check](handoff.py) verifies the stack, the selected via flags, drill coordinates, component groups and stencil sides. The Gerber ZIP includes eleven plot files plus two drill files. Supply BOM and CPL separately. Send the generated Process-HOLD.txt with the same checksum set for engineering review. The [process template](traveler.txt) is an input. The actual export adds the placement lists.
 
 See the [four review findings](DFM.md#r2-review) before requesting production. No payment or production is authorized by these files.
 

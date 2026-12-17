@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+# RigSwitch A5.8 board fixture only. Disconnect J3 before powering.
+esphome:
+  name: rigswitch-a58-power
+  min_version: 2026.11.3
+  includes: [station.h, power.h, power_idf.h]
+
+esp32:
+  board: esp32-c3-devkitm-1
+  flash_size: 4MB
+  toolchain: esp-idf
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: INFO
+
+# Bench only. ENN goes low only after TOFF=0 and STDBY high.
+i2c:
+  sda: GPIO4
+  scl: GPIO8
+  frequency: 100kHz
+  scan: false
+
+i2c_device:
+  - id: panel_u4
+    address: 0x20
+
+  - id: encoder_u1
+    address: 0x36
+
+# J3 must be unplugged. ENN is pulled up by R13. Hold STEP and DIR low.
+output:
+  - platform: gpio
+    id: step_idle
+    pin: GPIO1
+  - platform: gpio
+    id: dir_idle
+    pin: GPIO2
+
+uart:
+  id: motor_link
+  tx_pin: GPIO7
+  rx_pin: GPIO6
+  baud_rate: 115200
+  rx_full_threshold: 1
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: LIGHT
+  reboot_timeout: 0s
+
+power_management:
+  - platform: esp32_power_management
+    enable_light_sleep: true
+
+api:
+  encryption:
+    key: !secret api_key
+  max_connections: 2
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    encryption:
+    on_begin:
+      then:
+        - lambda: rs58::power.stop(rs58::pins);
+
+web_server:
+  version: 3
+  local: true
+  log: false
+  auth:
+    type: digest
+    username: admin
+    password: !secret web_password
+
+switch:
+  - platform: template
+    id: test_sleep
+    name: "Bench standby - J3 disconnected only"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: indicators
+    name: "Panel LEDs"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+sensor:
+  - platform: adc
+    pin: GPIO3
+    name: "Protected VM"
+    attenuation: 12db
+    samples: 16
+    update_interval: 15s
+    accuracy_decimals: 2
+    filters:
+      - multiply: 11.0
+  - platform: template
+    name: "Angle"
+    id: reported_angle
+    update_interval: never
+    unit_of_measurement: "°"
+    accuracy_decimals: 1
+  - platform: template
+    name: "Shaft change over standby"
+    id: wake_delta
+    update_interval: never
+    unit_of_measurement: "°"
+    accuracy_decimals: 2
+  - platform: template
+    name: "Key mask"
+    id: keys
+    update_interval: never
+  - platform: template
+    name: "Standby cycles"
+    id: cycles
+    update_interval: never
+
+binary_sensor:
+  - platform: template
+    id: diag_pin
+    name: "Driver DIAG input"
+  - platform: template
+    id: sleep_status
+    name: "Standby requested on pin"
+  - platform: template
+    id: ready_status
+    name: "Driver UART verified"
+  - platform: template
+    id: power_fault
+    name: "Test fault"
+    device_class: problem
+
+interval:
+  - interval: 25ms
+    then:
+      - lambda: |-
+          auto &p = rs58::pins;
+          auto &ctrl = rs58::power;
+          auto &io = *id(panel_u4);
+          auto &enc = *id(encoder_u1);
+          const uint32_t now = millis();
+          static const bool started = p.setup() && rs58::encoder_mode(enc,false)
+              && io.write_byte(6,255) && io.write_byte(3,255)
+              && io.write_byte(4,0) && io.write_byte(5,0) && io.write_byte(7,192);
+          static uint32_t active=now, sample=now, report=now;
+          static int key=-1, shown=0, angle=-1, prev_state=-1;
+          static bool was_ready=false;
+          bool changed=false;
+          if (started && (key<0 || p.irq() || now-sample>=1000)) {
+            uint8_t a=0,b=0,dir=0;
+            bool ok=io.read_byte(0,&a) && io.read_byte(1,&b)
+                    && io.read_byte(7,&dir) && dir==192;
+            if (ok) id(diag_pin).publish_state((a&64)!=0);
+            int next=ok ? int((~a)&63) : -1;
+            if (next!=key) {active=now;changed=true;}
+            key=next;
+            angle=rs58::shaft(enc);
+            sample=now;
+          }
+          int want=id(indicators).state && key>0 && now-active<5000 ? key : 0;
+          if (want!=shown && started) {
+            if (!io.write_byte(3,uint8_t(~want))) ctrl.stop(p);
+            shown=want;
+          }
+          bool idle=id(test_sleep).state && key==0 && now-active>=5000;
+          static int before=-1;
+          const auto prior=ctrl.state;
+          ctrl.tick(p,*id(motor_link),enc,now,idle,started && key>=0 && angle>=0);
+          if (prior==rs58::Power::AWAKE && ctrl.state==rs58::Power::INHIBIT) {
+            before=angle=rs58::shaft(enc);
+            id(wake_delta).publish_state(NAN);
+            if (before<0) ctrl.stop(p);
+          }
+          if (ctrl.ready && before>=0) {
+            angle=rs58::shaft(enc);
+            if (angle<0) ctrl.stop(p);
+            else id(wake_delta).publish_state(rs58::displacement(before,angle)*360.0f/4096);
+            before=-1;
+          }
+          if (changed || prev_state!=int(ctrl.state) || ctrl.ready!=was_ready || now-report>=10000) {
+            id(keys).publish_state(key);
+            id(reported_angle).publish_state(angle<0 ? NAN : angle*360.0f/4096);
+            id(cycles).publish_state(ctrl.cycles);
+            id(sleep_status).publish_state(p.asleep());
+            id(ready_status).publish_state(ctrl.ready);
+            id(power_fault).publish_state(ctrl.state==rs58::Power::FAULT);
+            prev_state=int(ctrl.state);was_ready=ctrl.ready;report=now;
+          }

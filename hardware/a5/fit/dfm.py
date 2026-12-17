@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.7 fit samples. Coordinates in mm. Writes no G-code."""
+"""RigSwitch A5.8 fit samples. Coordinates in mm. Writes no G-code."""
 import sys, argparse, math
 from pathlib import Path
 import numpy as np
@@ -142,7 +142,7 @@ def verify(dest):
         chk=trimesh.load(out)
         assert chk.is_volume and len(chk.split())==1, name
         print(name,chk.extents.round(3),round(chk.volume))
-    print('PCB, 71 fitted envelopes, housing and test stand passed. Nominal sensor gap 1.02 mm.')
+    print('PCB, 74 fitted envelopes, housing and test stand passed. Nominal sensor gap 1.02 mm.')
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()

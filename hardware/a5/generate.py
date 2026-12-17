@@ -47,7 +47,7 @@ for a in parts.values():
             p.net = f"unconnected-({a.ref}-{p.name}-Pad{p.num})"
             nets.append(p.net)
 root = uid("sheet")
-title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.7") (date "2026-12-16"))'
+title = '(title_block (title "RigSwitch   /   A5   •   ENGINEERING SAMPLE") (company "RigPlane") (rev "A5.8") (date "2026-12-17"))'
 
 
 def fp(a):
@@ -227,8 +227,8 @@ def pcb():
             ]
         )
     st += silk(26, 29.35, "RIGPLANE", 1.47, 1)
-    st += silk(26, 31.8, "RIGSWITCH  A5.7", 1, 1)
-    st += silk(27.8, 57, "RIGSWITCH   /   A5.7", 1.32)
+    st += silk(26, 31.8, "RIGSWITCH  A5.8", 1, 1)
+    st += silk(27.8, 57, "RIGSWITCH   /   A5.8", 1.32)
     st += silk(48, 8.05, "A2  A1  B2  B1", 1, 1)
     st += silk(22, 19.9, "12V DC  + TIP", 1.18, 1)
     # On the bottom view the negative-X edge is on the right.
@@ -413,6 +413,8 @@ def schematic():
                     ("IO", "P0", "P1")
                 ):
                     kind = "bidirectional"
+            if ref == "U4" and p.name == "INT":
+                kind = "open_collector"
             if ref in ("D7", "U5") and p.name in ("K", "SW"):
                 kind = "power_out"
             if p.net == G and ref == "J1":
@@ -443,7 +445,7 @@ def schematic():
             + f'(instances (project "RigSwitch" (path "/{root}" (reference "{ref}") (unit 1)))))'
         )
 
-    note(17.78, 22.86, "RIGSWITCH     /     A5.7      +      ANTENNA SELECTOR", 3.8)
+    note(17.78, 22.86, "RIGSWITCH     /     A5.8      +      ANTENNA SELECTOR", 3.8)
     note(
         17.78,
         31.75,
@@ -476,7 +478,7 @@ def schematic():
         1,
         0,
         "02    ESP32-C3   /   boot and radio",
-        ["U2 C2 C3", "R1 C4 R2 R3 R4", "R5 R6 R8"],
+        ["U2 C2 C3", "R1 C4 R2 R3 R4", "R5 R6 R8 R29 R30 C29"],
     )
     block(
         2,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""RigSwitch A5.7. All pad centres are top-view, local millimetres, y down."""
+"""RigSwitch A5.8. All pad centres are top-view, local millimetres, y down."""
 
 import json
 from pathlib import Path
@@ -149,7 +149,7 @@ esp = rows(9, 1.5, 8.75, 1.5, 0.9) + [
 ]
 place(
     "U2", "C3-WROOM-02-N4", 2934560, 27, 14, 0, (19, 13.8), esp,
-    "3V3 RESET SDA SCL TMC_RX TMC_TX STRAP8 BOOT GND DIAG UART_RX UART_TX DM DP DIR STRAP2 STEP ENN"
+    "3V3 RESET SDA PANEL_INT TMC_RX TMC_TX SCL BOOT GND STDBY UART_RX UART_TX DM DP VM_ADC DIR STEP ENN"
     + 9 * " GND",
     "VCC EN IO4 IO5 IO6 IO7 IO8 IO9 GND IO10 RXD0 TXD0 IO18 IO19 IO3 IO2 IO1 IO0"
     + 9 * " EP",
@@ -158,9 +158,9 @@ c(2, 15.8, 9.2, rot=180)
 c(3, 15.8, 7.9, val="10u", rot=180)
 r(1, "10k", 15.8, 10.8, "RESET", V, 180)
 c(4, 15.8, 12.4, "RESET", val="1u", rot=180)
-r(2, "10k", 15.5, 20.1, "STRAP8", V, 180)
+r(2, "10k", 15.5, 20.1, "PANEL_INT", V, 180)
 r(3, "10k", 38.5, 24.4, "BOOT", V)
-r(4, "10k", 38.5, 12.1, "STRAP2", V)
+r(4, "10k", 38.5, 12.1, "DIR", V)
 r(5, "4k7", 38.5, 18.8, "SDA", V)
 r(6, "4k7", 38.5, 17.2, "SCL", V)
 r(8, "1k", 38.5, 22.6, "TMC_TX", "TMC_RX")
@@ -189,7 +189,7 @@ tmc = (
 )
 place(
     "U3", "TMC2209-LA", 2150710, 49, 15, 0, (5.9, 5.9), tmc,
-    "B2 ENN GND CP0 CP1 VCP GND V5 GND GND DIAG - GND TMC_RX 3V3 STEP VREF GND DIR GND A2 VM RA A1 - B1 RB VM GND",
+    "B2 ENN GND CP0 CP1 VCP GND V5 GND GND DIAG - GND TMC_RX 3V3 STEP VREF GND DIR STDBY A2 VM RA A1 - B1 RB VM GND",
     "OB2 ENN GND CPO CPI VCP SPREAD 5VOUT MS1 MS2 DIAG INDEX CLK PDN_UART VCC_IO STEP VREF GND DIR STDBY OA2 VS BRA OA1 NC OB1 BRB VS EP",
     90,
 )
@@ -211,7 +211,11 @@ place(
     [(1.25, 0, 1.6, 1.6, 1, 1), (-1.25, 0, 1.6, 1.6, 1, 1)],
     "VM GND", "POS NEG", 180,
 )
-# Motor harness. No external permission harness on A5.7.
+# Sense the protected VM rail. Divide by 11, low pass at the ADC1 input.
+r(29, "100k", 35.7, 9.1, M, "VM_ADC", 180, 1)
+r(30, "10k", 35.7, 10.5, "VM_ADC", G, 0, 1)
+c(29, 35.7, 11.9, "VM_ADC", G, s=1)
+# Motor harness. No external permission harness on A5.8.
 place(
     "J3", "XH-2.50-4P", 7429634, 48, 3.8, 1, (13, 6),
     [((i - 1.5) * 2.5, 0, 1.85, 1.85, 1, 1) for i in range(4)],
@@ -230,7 +234,7 @@ place(
     1,
     (8, 8),
     rows(12, 0.65, 2.94, 1.55, 0.38, -1),
-    "- GND GND K1 K2 K3 K4 K5 K6 - - GND L1 L2 L3 L4 L5 L6 - - GND SCL SDA 3V3",
+    "PANEL_INT GND GND K1 K2 K3 K4 K5 K6 DIAG - GND L1 L2 L3 L4 L5 L6 - - GND SCL SDA 3V3",
     "INT A1 A2 P00 P01 P02 P03 P04 P05 P06 P07 GND P10 P11 P12 P13 P14 P15 P16 P17 A0 SCL SDA VCC",
 )
 c(15, 26, 36.5, s=1, rot=180)

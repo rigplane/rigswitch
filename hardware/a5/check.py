@@ -43,24 +43,32 @@ assert [pin("U2", i) for i in (18, 17, 13, 14, 3, 4, 15)] == [
     "DM",
     "DP",
     "SDA",
-    "SCL",
-    "DIR",
+    "PANEL_INT",
+    "VM_ADC",
 ]
 assert pin("U3", 2) == pin("U2", 18) == pin("R13", 1) == "ENN"
 assert pin("R13", 2) == V and parts["R13"].val == "4k7"
 assert "J4" not in parts
 assert (parts["U2"].code, parts["U3"].code) == (2934560, 2150710)
-for n, r, name in [(16, 4, "STRAP2"), (7, 2, "STRAP8"), (8, 3, "BOOT")]:
+for n, r, name in [(16, 4, "DIR"), (4, 2, "PANEL_INT"), (8, 3, "BOOT")]:
     ref = f"R{r}"
     assert pin("U2", n) == pin(ref, 1) == name
     assert pin(ref, 2) == V and parts[ref].val == "10k"
 assert pin("U2", 6) == pin("R8", 1) == "TMC_TX"
 assert pin("U2", 5) == pin("R8", 2) == pin("U3", 14) == "TMC_RX"
-assert pin("U2", 10) == pin("U3", 11) == "DIAG"
+assert pin("U4", 10) == pin("U3", 11) == "DIAG"
+assert pin("U2", 10) == pin("U3", 20) == "STDBY"
+assert pin("U2", 7) == pin("U4", 22) == pin("R6", 1) == pin("U1", 7) == "SCL"
+assert pin("R6", 2) == V and parts["R6"].val == "4k7"
+assert pin("U2", 16) == pin("U3", 19) == "DIR"
+assert pin("R29",1)==M and pin("R29",2)==pin("R30",1)==pin("C29",1)==pin("U2",15)
+assert pin("C29",2)==pin("R30",2)==G
+assert [parts[r].val for r in ("R29","R30","C29")]==["100k","10k","100n"]
+assert 15.0 * 10.1 / (99 + 10.1) < 1.4
 assert all(pin("U2", i) == G for i in range(19, 28))
 assert [pin("U3", i) for i in range(1, 30)] == [
     "B2", "ENN", G, "CP0", "CP1", "VCP", G, "V5", G, G, "DIAG", "", G,
-    "TMC_RX", V, "STEP", "VREF", G, "DIR", G, "A2", M, "RA", "A1", "", "B1", "RB", M, G
+    "TMC_RX", V, "STEP", "VREF", G, "DIR", "STDBY", "A2", M, "RA", "A1", "", "B1", "RB", M, G
 ]
 assert [(p.x, p.y) for p in parts["U3"].pads[::7]] == [
     (47.5, 17.5), (51.5, 16.5), (50.5, 12.5), (46.5, 13.5), (49, 15)
@@ -88,9 +96,9 @@ assert {a.ref for a in parts.values() for p in a.pads if p.net == "VBUS"} == {
 }
 assert (parts["U4"].val, parts["U4"].code) == ("TCA9555PWR(UMW)", 42420608)
 assert [pin("U4", i) for i in (1, 2, 3, 12, 21, 22, 23, 24)] == [
-    "", G, G, G, G, "SCL", "SDA", V
+    "PANEL_INT", G, G, G, G, "SCL", "SDA", V
 ]
-assert all(not pin("U4", i) for i in (10, 11, 19, 20))
+assert all(not pin("U4", i) for i in (11, 19, 20))
 assert pin("U5", 4) == pin("R27", 1) == pin("R28", 1) == "FB"
 assert pin("R27", 2) == V and pin("R28", 2) == G
 assert (parts["C28"].val, parts["C28"].code) == ("47p", 1671)
@@ -118,7 +126,7 @@ assert pin("U3", 29) == G and len(set(thermal_vias)) == 4
 assert all(abs(x - 49) <= 1.5 and abs(y - 15) < 0.66 for x, y in thermal_vias)
 routes = [l.split() for l in Path("copper.txt").read_text().splitlines()]
 assert (VIA_DIAMETER, VIA_DRILL) == (0.60, 0.30)
-assert sum(row[1] == "v" for row in routes) + len(thermal_vias) == 159
+assert sum(row[1] == "v" for row in routes) + len(thermal_vias) == 174
 for phase in ["A1", "A2", "B1", "B2", "RA", "RB", M]:
     assert min(float(r[-1]) for r in routes if r[0] == phase and r[1] != "v") >= 0.30
 assert sum(1 for r in routes if r[:2] == [M, "1"] and float(r[-1]) >= 1.05) >= 6
@@ -225,4 +233,4 @@ for p, off in zip(lands,[3.2,2.4,1.75,1.25,.75,.25,-.25,-.75,-1.25,-1.75,-2.4,-3
     assert p.x-p.w/2 < datum+7.35-6.28-.10
     assert p.x+p.w/2 > datum+7.35-6.28+.50+.10
 assert round(6.28-datum,3)==.974
-print("A5.7 geometry, nets, motor, UART, J1, J2 and panel checks passed")
+print("A5.8 geometry, nets, motor, UART, J1, J2 and panel checks passed")

@@ -1,14 +1,16 @@
-# A5.7 panel bring-up
+# A5.8 panel bring-up
+
+Use commit 06b9c01 for A5.7. Do not swap images across revisions. See [power testing](../POWER.md) for the separate Wi-Fi fixture.
 
 Use the A5.5 files at commit 9152da6 for earlier C6 boards. These binaries target C3 only. Use [panel.yaml](panel.yaml) only with TCA9555PWR fitted at U4. A5.2 uses a PCF8575 at the same address. An ACK cannot identify the chip. Inspect the fitted part first. This standalone USB log test has no networking, calibration, position confirmation or motor control. Keep J3 and RF disconnected. Check the 3.3 V rail and ENN before testing. The service USB port needs external board power.
 
 ## Register contract
 
-[TI TCA9555](https://www.ti.com/lit/ds/symlink/tca9555.pdf), address 0x20. SDA is GPIO4, SCL is GPIO5. A5.7 fits UMW C42420608. Use the TI link as a protocol reference only. Verify the internal pull-ups, reset state and all six inputs on the actual UMW part. INT is unconnected. All numbers below are hexadecimal.
+[TI TCA9555](https://www.ti.com/lit/ds/symlink/tca9555.pdf), address 0x20. SDA is GPIO4, SCL is GPIO8. A5.8 fits UMW C42420608. Use the TI link as a protocol reference only. Verify the internal pull-ups, reset state and all six inputs on the actual UMW part. INT is on GPIO5. Only the power fixture uses it. All numbers below are hexadecimal.
 
 | Order | Register | Value | Purpose |
 |---|---|---|---|
-| 1 | 06 | FF | All keys and both spare pins are inputs |
+| 1 | 06 | FF | P00–05 keys, P06 DIAG and P07 spare, all inputs |
 | 2 | 03 | FF | Preload all LEDs off |
 | 3 | 04, 05 | 00 each | Clear inversion |
 | 4 | 07 | C0 | Enable only LED outputs P10–P15 |
@@ -32,7 +34,7 @@ On the bench, press each button and check its matching LED and USB log mask (01,
 
 ## Station
 
-[station.yaml](station.yaml) adds a motor-free functional test to the panel checks. The ESPHome target is the 4 MB ESP32-C3 on the A5.7 controller. There is no Wi-Fi or motion command. Use the [fixture](../fit/README.md), USB data and a current-limited 12 V supply at J1, centre positive. Keep J3 and RF disconnected throughout. Remove power before changing boards. Check for shorts and inspect J1 polarity, U3 soldering and U4 marking before applying power. USB alone cannot power this board.
+[station.yaml](station.yaml) adds a motor-free functional test to the panel checks. The ESPHome target is the 4 MB ESP32-C3 on the A5.8 controller. There is no Wi-Fi or motion command. Use the [fixture](../fit/README.md), USB data and a current-limited 12 V supply at J1, centre positive. Keep J3 and RF disconnected throughout. Remove power before changing boards. Check for shorts and inspect J1 polarity, U3 soldering and U4 marking before applying power. USB alone cannot power this board.
 
 Top side, measured in mm from the upper left datum of the board outline, X right, Y down. Verify 3V3 at TP4 first. Ground the probe at TP13. Observe ENN high and STEP low at power-up, reset and brownout with a scope. Check the motor rail separately using a suitable probe.
 
